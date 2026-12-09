@@ -4,7 +4,7 @@
    Dans la grille chinoise, une fiche non traduite renvoie vers sa version anglaise. */
 (function () {
   var ZHF = ['celap-university', 'amenagement-urbain-de-pingyao', 'paris-impression', 'chateau-de-chengdu', 'inspire'];
-  var ZHP = ['/zh/', '/zh/projects/', '/zh/agency/', '/zh/contact/'];
+  var ZHP = ['/zh/', '/zh/projects/', '/zh/agency/', '/zh/contact/', '/zh/volume-abc/'];
   var p = location.pathname;
   var isZH = /^\/zh(\/|$)/.test(p), isEN = /^\/en(\/|$)/.test(p);
   function slugOf(path) { var m = path.match(/^\/(?:en\/)?(?:projets|projects)\/([^\/]+)\/?$/); return m ? m[1] : null; }
@@ -15,6 +15,7 @@
     if (/^\/(?:projets|en\/projects)\/?$/.test(path)) return '/zh/projects/';
     if (/^\/(?:agence|en\/agency)\/?$/.test(path)) return '/zh/agency/';
     if (/^\/(?:en\/)?contact\/?$/.test(path)) return '/zh/contact/';
+    if (/^\/(?:en\/)?volume-abc\/?$/.test(path)) return '/zh/volume-abc/';
     return null;
   }
   function fromZH(path, en) {
@@ -24,6 +25,7 @@
     if (/^\/zh\/projects\/?$/.test(path)) return en ? '/en/projects/' : '/projets/';
     if (/^\/zh\/agency\/?$/.test(path)) return en ? '/en/agency/' : '/agence/';
     if (/^\/zh\/contact\/?$/.test(path)) return en ? '/en/contact/' : '/contact/';
+    if (/^\/zh\/volume-abc\/?$/.test(path)) return en ? '/en/volume-abc/' : '/volume-abc/';
     return en ? '/en/' : '/';
   }
   var UI = {
@@ -106,6 +108,7 @@
         'html[lang="zh-Hans"] p{line-height:1.9}html[lang="zh-Hans"] h1,html[lang="zh-Hans"] h2,html[lang="zh-Hans"] h3{text-wrap:balance;letter-spacing:.04em!important}' +
         'html[lang="zh-Hans"] h1{font-size:clamp(34px,4.4vw,68px)!important;line-height:1.18!important;font-weight:700!important}' +
         'html[lang="zh-Hans"] h2{line-height:1.3!important}';
+      if (/^\/zh\/volume-abc\//.test(p)) st.textContent += 'html body footer.bf{background:#F7F4EF!important}';
       document.head.appendChild(st);
       tr(document.body); fixLinks(document.body);
       var obs = new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { tr(n); fixLinks(n); } else if (n.nodeType === 3 && n.parentNode) tr(n.parentNode); }); }); });
