@@ -2,16 +2,23 @@
    Le globe est servi par GitHub Pages (bechuetassocies/presentations/constellation) et chargé seulement au premier clic.
    Lien direct vers le globe : /projets/#constellation (ou /en/projects/#constellation). */
 (function () {
+  var en0 = /^\/en\//.test(location.pathname);
+  var meta = document.querySelector('.bechu-page-intro .bechu-meta');
+  if (meta && !meta.querySelector('.bp-intro')) {
+    meta.insertAdjacentHTML('beforeend', en0
+      ? '<div class="bp-intro"><p class="l1">Urban planning, housing, offices, public facilities, historic monuments.</p><p class="l2">Cross-disciplinary expertise serving every project</p></div>'
+      : '<div class="bp-intro"><p class="l1">Urbanisme, logement, tertiaire, équipement, monuments historiques.</p><p class="l2">Une expertise transversale au service de chaque projet</p></div>');
+  }
   var rc = document.querySelector('.bechu-results-count');
   var grid = document.getElementById('bechu-grid');
   if (!rc || !grid || document.querySelector('.bp-tools')) return;
 
   var en = /^\/en\//.test(location.pathname);
   var T = en
-    ? { g: 'Grid', c: 'Constellation', fs: 'Full screen', lab: "The agency's projects, in France and worldwide", tt: 'Constellation of projects', grp: 'Display' }
-    : { g: 'Grille', c: 'Constellation', fs: 'Plein écran', lab: "Les projets de l'agence, en France et dans le monde", tt: 'Constellation des projets', grp: 'Affichage' };
+    ? { g: 'Grid', c: 'Constellation', fs: 'Full screen', lab: "The agency's projects since 1950, in France and worldwide", tt: 'Constellation of projects', grp: 'Display' }
+    : { g: 'Grille', c: 'Constellation', fs: 'Plein écran', lab: "Les projets de l'agence depuis 1950, en France et dans le monde", tt: 'Constellation des projets', grp: 'Affichage' };
   var SRC = 'https://bechuetassocies.github.io/presentations/constellation/';
-  var VER = '20261209'; // à changer à chaque mise à jour du globe sur GitHub (évite le cache)
+  var VER = '20261209b'; // à changer à chaque mise à jour du globe sur GitHub (évite le cache)
 
   var lab = document.createElement('span');
   lab.className = 'bp-cst-lab';
