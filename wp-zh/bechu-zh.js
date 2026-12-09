@@ -1,4 +1,4 @@
-/* Bechu & Associés — version chinoise (/zh/), 09/12/2026.
+/* Bechu & Associés — version chinoise (/zh/), 09/12/2026. Polices chinoises hébergées dans la médiathèque (sous-ensembles, voir wp-zh/fonts du dépôt).
    Pages chinoises sous /zh/ (fiches : /zh/projects/<même identifiant>/).
    ZHF = fiches projets traduites : ajouter chaque nouvelle fiche ici.
    Dans la grille chinoise, une fiche non traduite renvoie vers sa version anglaise. */
@@ -99,9 +99,11 @@
   function run() {
     if (isZH) {
       document.documentElement.lang = 'zh-Hans';
-      ['300', '400', '700'].forEach(function (wt) {
-        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/' + wt + '.css'; document.head.appendChild(l);
-      });
+      var U = '/wp-content/uploads/2026/12/', ff = document.createElement('style');
+      ff.textContent = '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-light.woff2) format("woff2");font-weight:100 349;font-display:swap}' +
+        '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-regular.woff2) format("woff2");font-weight:350 549;font-display:swap}' +
+        '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-bold.woff2) format("woff2");font-weight:550 900;font-display:swap}';
+      document.head.appendChild(ff);
       var st = document.createElement('style');
       st.textContent = 'html[lang="zh-Hans"] body, html[lang="zh-Hans"] body *{font-family:Altform,"DM Sans","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif!important}' +
         'html[lang="zh-Hans"] body *{font-style:normal!important}' +
