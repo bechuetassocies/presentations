@@ -18,7 +18,7 @@
     ? { g: 'Grid', c: 'Constellation', fs: 'Full screen', lab: "The agency's projects since 1950, in France and worldwide", tt: 'Constellation of projects', grp: 'Display' }
     : { g: 'Grille', c: 'Constellation', fs: 'Plein écran', lab: "Les projets de l'agence depuis 1950, en France et dans le monde", tt: 'Constellation des projets', grp: 'Affichage' };
   var SRC = 'https://bechuetassocies.github.io/presentations/constellation/';
-  var VER = '20261209b'; // à changer à chaque mise à jour du globe sur GitHub (évite le cache)
+  var VER = '20261209c'; // à changer à chaque mise à jour du globe sur GitHub (évite le cache)
 
   var lab = document.createElement('span');
   lab.className = 'bp-cst-lab';
