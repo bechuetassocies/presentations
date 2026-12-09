@@ -1,0 +1,520 @@
+CST1
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Constellation Bechu</title>
+<meta name="claude:search" content="Globe interactif des projets d'une agence d'architecture, dessiné comme une constellation : chaque projet est un point lumineux qui scintille, et les zones denses brillent comme des villes vues de nuit. On fait tourner la Terre, on zoome jusqu'aux arrondissements de Paris et on clique sur une étoile pour déplier la fiche du projet ; une frise fait apparaître les projets au fil des années. Carte des références, atlas de projets, map monde.">
+<style>
+/* VOICE  : sobre, monochrome, une agence qui montre son étendue sans emphase
+   IDEA   : un globe de cartographe tracé à la plume blanche sur fond noir, comme une planche d'atlas
+   PICTURE: la Terre plein écran, points blancs, frise des années en bas
+   COLOUR & TYPE : #1B1B1B et blanc uniquement, Altform ; hiérarchie par graisse et taille
+   LAYOUT : carte plein cadre, en-tête et filtres en haut, frise en bas, fiche à droite (en bas sur mobile) */
+@font-face{font-family:Altform;src:url(fonts/Altform-Light.woff2) format("woff2");font-weight:300}
+@font-face{font-family:Altform;src:url(fonts/Altform-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Plex;src:url(fonts/IBMPlexMono-Light.ttf) format("truetype");font-weight:300}
+@font-face{font-family:Altform;src:url(fonts/Altform-Bold.woff2) format("woff2");font-weight:700}
+:root{--k:#08090b;--w:#fff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--k);color:var(--w);font:15px/1.45 Altform,"DM Sans",Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:1px solid var(--w);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#map.drag{cursor:grabbing}
+.top{position:fixed;top:0;left:0;right:0;padding:18px 22px;display:flex;gap:18px;align-items:flex-start;justify-content:space-between;pointer-events:none;flex-wrap:wrap}
+.top>*{pointer-events:auto}
+@media(min-width:701px){body.carded .top{padding-right:422px}body.carded .time{padding-right:422px}}
+.brand img{height:26px;display:block;opacity:.32}
+.brand h1{margin:20px 0 0;font-size:12px;font-weight:400;line-height:1;letter-spacing:.62em;text-transform:uppercase;white-space:nowrap}
+.brand p{margin:6px 0 0;font-size:13px;font-weight:300}
+.brand b{font-weight:700}
+.webt{display:flex;align-items:center;gap:10px;margin:16px 0 0;font-size:13px;font-weight:300;padding:6px 0;min-height:34px;cursor:pointer;user-select:none}
+.webt input{position:absolute;opacity:0;width:1px;height:1px}
+.webt i{width:13px;height:13px}.webt i::after{left:3.5px;top:3.5px;width:4px;height:4px;transition:opacity .2s}
+.webt input:not(:checked)~i{opacity:.45}.webt input:not(:checked)~i::after{opacity:0}
+.webt input:not(:checked)~span{opacity:.6}
+.webt input:focus-visible~i{outline:1px solid #fff;outline-offset:3px}
+.webt i{display:inline-block;width:11px;height:11px;border:1px solid #fff;border-radius:50%;position:relative;flex:none}
+.webt i::after{content:"";position:absolute;left:3px;top:3px;width:3px;height:3px;border-radius:50%;background:#fff}
+.wlk{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 22px;padding:14px 16px;background:#fff;color:#08090b;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:.02em}
+.wlk:hover{outline:1px solid #fff;outline-offset:3px}.wlk em{font-style:normal;font-size:18px;line-height:1}
+.list button i{font-style:normal;font-size:11px;font-weight:300;margin-left:8px;border:1px solid #fff;padding:1px 5px;letter-spacing:.04em}
+.sugg small i{font-style:normal;margin-left:6px}
+.leg{display:flex;align-items:center;gap:6px}.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,255,255,.7)}.leg i.s2{opacity:.45;box-shadow:0 0 5px 1px rgba(255,255,255,.5);margin-left:10px}
+html.emb .brand img{display:none}html.emb .brand h1{margin-top:6px}
+html.emb #map{touch-action:pan-y}html.emb.act #map{touch-action:none}
+#ehint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;padding:12px 18px;border:1px solid rgba(255,255,255,.5);background:rgba(8,9,11,.82);font:300 10px Plex,monospace;letter-spacing:.3em;text-transform:uppercase;color:#fff;pointer-events:none;opacity:0;transition:opacity .4s}
+#ehint.on{opacity:1}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:10px;align-items:flex-end;max-width:min(560px,100%)}
+.row{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.chip{font-size:13px;padding:7px 11px;min-height:34px;border:1px solid transparent;font-weight:300;white-space:nowrap}
+.chip[aria-pressed=true]{border-color:var(--w);font-weight:700}
+.chip:hover{text-decoration:underline;text-underline-offset:4px}
+.search{position:relative;width:min(300px,100%)}
+.search input{width:100%;background:var(--k);border:1px solid var(--w);padding:9px 12px;font-size:16px;font-weight:300;border-radius:0}
+.search input::placeholder{color:var(--w);opacity:1;font-weight:300}
+.sugg{position:absolute;top:100%;left:0;right:0;background:var(--k);border:1px solid var(--w);border-top:0;margin:0;padding:0;list-style:none;z-index:5}
+.sugg li button{display:block;width:100%;text-align:left;padding:9px 12px;font-size:14px}
+.sugg li button:hover,.sugg li button.on{background:var(--w);color:var(--k)}
+.sugg small{display:block;font-size:12px;font-weight:300}
+#tip{position:fixed;pointer-events:none;background:var(--w);color:var(--k);font-size:13px;font-weight:700;padding:4px 8px;white-space:nowrap;transform:translate(12px,-50%);display:none;z-index:4}
+#load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:300;font-size:14px}
+</style>
+<canvas id="map" aria-label="Globe des projets : glisser pour tourner, molette ou pincement pour zoomer"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="load">Chargement de la carte…</div>
+<div id="tip"></div>
+<header class="top">
+  <div class="brand">
+    <img src="symbole-blanc.png" alt="Bechu &amp; Associés">
+    <h1 id="ttl" aria-label="Constellation">Constellation</h1>
+    <label class="webt"><input type="checkbox" id="webt"><i aria-hidden="true"></i><span id="webtL"></span></label>
+
+  </div>
+  <div class="side">
+    <div class="search"><input id="q" type="search" placeholder="Chercher un projet, une ville…" autocomplete="off" aria-label="Chercher un projet"><ul class="sugg" id="sugg" hidden></ul></div>
+    <div class="row" id="views" aria-label="Aller à"></div>
+  </div>
+</header>
+
+<style>
+.time{position:fixed;left:0;right:0;bottom:0;padding:0 22px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:end;pointer-events:none}
+.time>*{pointer-events:auto}
+#play{width:44px;height:44px;border:1px solid var(--w);display:grid;place-items:center}
+#play svg{width:14px;height:14px;fill:var(--w)}
+.track{position:relative;height:74px}
+#hist{position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:flex-end;gap:1px}
+#hist i{flex:1;background:rgba(255,255,255,.55);min-height:0}
+#hist i.off{background:rgba(255,255,255,.12)}
+#yr,#yrA{position:absolute;left:0;right:0;bottom:4px;width:100%;margin:0;-webkit-appearance:none;appearance:none;background:none;height:24px;pointer-events:none}
+#yrA::-webkit-slider-runnable-track{height:1px;background:transparent}#yrA::-moz-range-track{height:1px;background:transparent}
+#yr::-webkit-slider-thumb,#yrA::-webkit-slider-thumb{pointer-events:auto;cursor:ew-resize}#yr::-moz-range-thumb,#yrA::-moz-range-thumb{pointer-events:auto;cursor:ew-resize}
+#yrA::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--w);margin-top:-6.5px;border:3px solid var(--k);box-shadow:0 0 0 1px var(--w)}
+#yrA::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--w);border:3px solid var(--k);box-shadow:0 0 0 1px var(--w)}
+#yr::-webkit-slider-runnable-track{height:1px;background:var(--w)}
+#yr::-moz-range-track{height:1px;background:var(--w)}
+#yr::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--w);margin-top:-6.5px;border:3px solid var(--k);box-shadow:0 0 0 1px var(--w)}
+#yr::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--w);border:3px solid var(--k);box-shadow:0 0 0 1px var(--w)}
+.ends{position:absolute;left:0;right:0;bottom:-12px;display:flex;justify-content:space-between;font-size:11px;font-weight:300}
+.yrv{text-align:right;min-width:120px}
+.yrv b{display:block;font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.yrv span{font-size:12px;font-weight:300}
+.note{position:fixed;left:22px;bottom:100px;font-size:11px;font-weight:300;max-width:360px;pointer-events:none}
+.kick{margin:0 0 10px;font-size:10px;font-weight:400;letter-spacing:.42em;text-transform:uppercase}
+.lk{display:block;margin:18px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.25);width:100%;text-align:left;font-size:13px;font-weight:300}
+.lk b{font-weight:700}
+</style>
+<div class="note" id="note"></div>
+<div class="time">
+  <button id="play" type="button" aria-label="Faire défiler les années"><svg viewBox="0 0 14 14" id="playIco"><path d="M2 1l11 6-11 6z"/></svg></button>
+  <div class="track">
+    <div id="hist" aria-hidden="true"></div>
+    <input id="yrA" type="range" step="1" aria-label="Afficher les projets à partir de l'année">
+    <input id="yr" type="range" step="1" aria-label="Afficher les projets jusqu'à l'année">
+    <div class="ends"><span id="y0"></span><span id="y1"></span></div>
+  </div>
+  <div class="yrv"><b id="yrB">tout</b><span id="yrS">toutes les années</span></div>
+</div>
+
+<style>
+#card{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--k);border-left:1px solid var(--w);padding:26px 26px 30px;overflow-y:auto;transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.7,.2,1);z-index:6}
+#card.open{transform:none}
+#card .x{position:absolute;top:14px;right:14px;width:44px;height:44px;font-size:26px;font-weight:300;line-height:1}
+.code{font-size:12px;font-weight:300;letter-spacing:.04em}
+#card h2{font-size:28px;font-weight:700;line-height:1.08;margin:6px 44px 6px 0;text-wrap:balance}
+.lieu{font-size:15px;font-weight:300;margin:0 0 20px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 22px;font-size:14px;border-top:1px solid var(--w);padding-top:14px}
+.facts dt{font-weight:300}.facts dd{margin:0;font-weight:700}
+.phrase{font-size:16px;font-weight:300;line-height:1.55;margin:0 0 20px}
+.approx{font-size:12px;font-weight:300;font-style:italic}
+.list{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--w)}
+.list button{display:grid;grid-template-columns:1fr auto;gap:10px;width:100%;text-align:left;padding:11px 0;font-size:15px}
+.list button span{font-weight:300;font-size:13px}
+.list button:hover b{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:700px){
+  .top{padding:12px 14px}
+  .brand img{height:22px;opacity:.32}.brand h1{font-size:10px;margin-top:12px;letter-spacing:.5em}
+  .side{align-items:stretch;width:100%}.row{justify-content:flex-start}.search{width:100%}
+  .chip{padding:6px 8px;font-size:12px}
+  .time{padding:0 14px 12px;gap:10px}.yrv{min-width:74px}.yrv b{font-size:24px}
+  .note{display:none}
+  #card{top:auto;height:min(64vh,560px);width:100%;border-left:0;border-top:1px solid var(--w);transform:translateY(102%)}
+}
+</style>
+<aside id="card" aria-live="polite"><button class="x" id="close" type="button" aria-label="Fermer la fiche">×</button><div id="cardIn"></div></aside>
+
+<script src="d3.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const QS=new URLSearchParams(window.CST_QS!=null?window.CST_QS:location.search);
+const LANG=QS.get('lang')==='en'?'en':QS.get('lang')==='zh'?'zh':'fr';
+// fichiers : noms d'origine, ou adresses fournies par la page qui intègre (window.CST_ASSETS, version hébergée sur WordPress)
+const ASSET=f=>(window.CST_ASSETS||{})[f]||f;
+/* ---------- Textes de l'interface (fr / en / zh) ---------- */
+const I18N={
+ fr:{load:'Chargement de la carte…',ph:'Chercher un projet, une ville…',qa:'Chercher un projet',map:'Globe des projets : glisser pour tourner, molette ou pincement pour zoomer',go:'Aller à',play:'Faire défiler les années',yrA:"Afficher les projets à partir de l'année",yr:"Afficher les projets jusqu'à l'année",all:'tout',allY:'toutes les années',of:a=>'projets de '+a,ofTo:(a,b)=>'projets de '+a+' à '+b,since:a=>'projets depuis '+a,until:b=>'projets jusqu’en '+b,here:n=>n+' projets ici',many:'Plusieurs projets · cliquer pour zoomer',close:'Fermer la fiche',per:'Période',yr1:'Année',st:'Statut',ag:'Agence',prog:'Programme',same:(later)=>'Le même site, '+(later?'plus tard':'auparavant')+' : ',projs:'Projets',sev:'Plusieurs projets à cet endroit.',none:'Aucun projet trouvé',err:'La carte n’a pas pu se charger.',click:'Cliquer pour explorer',
+  views:['Monde','Europe','France','Paris','Chine','Russie','Afrique','Amériques'],STL:{'Livré':'Livré','Lauréat':'Lauréat','Concours':'Concours','Étude':'Étude','En cours':'En cours'},both:'Bechu & Associés et Volume ABC'},
+ en:{load:'Loading the map…',ph:'Search a project, a city…',qa:'Search a project',map:'Globe of projects: drag to rotate, scroll or pinch to zoom',go:'Go to',play:'Play through the years',yrA:'Show projects from the year',yr:'Show projects up to the year',all:'all',allY:'all years',of:a=>'projects of '+a,ofTo:(a,b)=>'projects from '+a+' to '+b,since:a=>'projects since '+a,until:b=>'projects until '+b,here:n=>n+' projects here',many:'Several projects · click to zoom',close:'Close',per:'Period',yr1:'Year',st:'Status',ag:'Agency',prog:'Programme',same:(later)=>'Same site, '+(later?'later':'earlier')+': ',projs:'Projects',sev:'Several projects at this location.',none:'No project found',err:'The map could not be loaded.',click:'Click to explore',
+  views:['World','Europe','France','Paris','China','Russia','Africa','Americas'],STL:{'Livré':'Completed','Lauréat':'Winner','Concours':'Competition','Étude':'Study','En cours':'In progress'},both:'Bechu & Associés and Volume ABC'},
+ zh:{load:'地图加载中……',ph:'搜索项目、城市……',qa:'搜索项目',map:'项目地球仪：拖动旋转，滚轮或双指缩放',go:'前往',play:'按年份播放',yrA:'显示自该年份起的项目',yr:'显示截至该年份的项目',all:'全部',allY:'全部年份',of:a=>a+' 年的项目',ofTo:(a,b)=>a+'–'+b+' 年的项目',since:a=>a+' 年以来的项目',until:b=>'截至 '+b+' 年的项目',here:n=>'此处共 '+n+' 个项目',many:'多个项目 · 点击放大',close:'关闭',per:'时期',yr1:'年份',st:'状态',ag:'事务所',prog:'功能',same:(later)=>'同一场地，'+(later?'后来':'此前')+'：',projs:'项目',sev:'此处有多个项目。',none:'未找到项目',err:'地图未能加载。',click:'点击探索',
+  views:['世界','欧洲','法国','巴黎','中国','俄罗斯','非洲','美洲'],STL:{'Livré':'已建成','Lauréat':'中标','Concours':'竞赛','Étude':'设计研究','En cours':'在建'},both:'贝叙联合设计与 Volume ABC'}
+};
+const L=I18N[LANG];
+// programmes (champ t)
+const PROG={en:{'Bureaux / Tertiaire':'Offices','Commerce / Retail':'Retail','Culture / Spectacle vivant':'Culture / Performing arts','Culturel / Spectacle':'Culture / Performing arts','Enseignement':'Education','Enseignement / Recherche':'Education / Research','Hotellerie / Restauration':'Hospitality / Restaurants','Hôtellerie / Restauration':'Hospitality / Restaurants','Industrie':'Industry','Industrie / Logistique':'Industry / Logistics','Logement':'Housing','Logement (villas)':'Housing (villas)',"Ouvrage d'art":'Civil engineering','Patrimoine / Monument historique':'Heritage / Historic monument','Programme mixte':'Mixed-use','Santé':'Healthcare','Sport / Loisirs':'Sport / Leisure','Tour / IGH':'Tower / High-rise','Urbanisme':'Urban planning','Urbanisme / Paysage':'Urban planning / Landscape','Équipement':'Public facility'},
+ zh:{'Bureaux / Tertiaire':'办公','Commerce / Retail':'商业 / 零售','Culture / Spectacle vivant':'文化 / 表演艺术','Culturel / Spectacle':'文化 / 演艺','Enseignement':'教育','Enseignement / Recherche':'教育 / 科研','Hotellerie / Restauration':'酒店 / 餐饮','Hôtellerie / Restauration':'酒店 / 餐饮','Industrie':'工业','Industrie / Logistique':'工业 / 物流','Logement':'住宅','Logement (villas)':'住宅（别墅）',"Ouvrage d'art":'土木工程','Patrimoine / Monument historique':'遗产 / 历史古迹','Programme mixte':'混合功能','Santé':'医疗','Sport / Loisirs':'体育 / 休闲','Tour / IGH':'塔楼 / 高层建筑','Urbanisme':'城市规划','Urbanisme / Paysage':'城市规划 / 景观','Équipement':'公共设施'}};
+const progL=t=>(PROG[LANG]&&PROG[LANG][t])||t;
+const CTRY={Russie:'俄罗斯',Chine:'中国','Brésil':'巴西',Inde:'印度','Algérie':'阿尔及利亚','Arabie saoudite':'沙特阿拉伯',Mongolie:'蒙古国',Niger:'尼日尔',Mauritanie:'毛里塔尼亚',Venezuela:'委内瑞拉',Turquie:'土耳其',France:'法国',Maroc:'摩洛哥',Espagne:'西班牙',Irak:'伊拉克','Viêt Nam':'越南',"Côte d'Ivoire":'科特迪瓦',Pologne:'波兰',Italie:'意大利','Guinée':'几内亚',Ghana:'加纳','Sénégal':'塞内加尔','Grèce':'希腊','Émirats arabes unis':'阿联酋','Géorgie':'格鲁吉亚',Liban:'黎巴嫩'};
+if(LANG==='zh'){document.documentElement.lang='zh-Hans';const st=document.createElement('style');const nf=ASSET('noto');
+  st.textContent=(nf!=='noto'?'@font-face{font-family:"Noto Sans SC";src:url('+nf+') format("woff2");font-weight:100 900}':'')+'html,body,button,input{font-family:Altform,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}.brand h1{letter-spacing:.62em}';document.head.appendChild(st);}
+if(LANG!=='fr'){document.documentElement.lang=LANG==='zh'?'zh-Hans':'en';}
+(()=>{const set=(id,k,v)=>{const e=document.getElementById(id);if(e)e.setAttribute(k,v);};
+  document.getElementById('load').textContent=L.load;set('q','placeholder',L.ph);set('q','aria-label',L.qa);set('map','aria-label',L.map);set('views','aria-label',L.go);
+  set('play','aria-label',L.play);set('yrA','aria-label',L.yrA);set('yr','aria-label',L.yr);set('close','aria-label',L.close);
+  document.getElementById('yrB').textContent=L.all;document.getElementById('yrS').textContent=L.allY;})();
+// adresse du site : paramètre ?site=, sinon le site qui intègre la constellation, sinon le staging
+const SITE=(()=>{const q=QS.get('site');if(q)return q.replace(/\/$/,'');try{if(document.referrer){const o=new URL(document.referrer).origin;if(/bechu|volumeabc|instawp/.test(new URL(document.referrer).hostname))return o;}}catch(e){}return 'https://bechubacasable.instawp.site';})();
+const webURL=p=>SITE+(LANG==='en'?'/en/projects/':LANG==='zh'?'/zh/projects/':'/projets/')+p.w+'/';
+const T=LANG==='en'?{see:'See the project page',page:'page',n:()=>'Show the projects with a page on the site'}:LANG==='zh'?{see:'查看项目页面',page:'项目页',n:()=>'显示在网站上有项目页的项目'}:{see:'Voir la page du projet',page:'page',n:()=>'Montrer les projets qui ont une page sur le site'};
+const RAD=Math.PI/180, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=$('map'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,K0=1;
+const proj=d3.geoOrthographic().clipAngle(90).precision(.4);
+const path=d3.geoPath(proj,ctx);
+const grat=d3.geoGraticule10();
+const S={rot:[-80,-25],z:1,data:[],land:null,borders:null,eu:null,ag:'tous',st:'tous',sr:'tous',year:null,sel:null,drawn:[],hover:null};
+
+/* ---------- Filtres ---------- */
+const AG=[['tous','Toutes agences'],['Bechu','Bechu & Associés'],['Volume ABC','Volume ABC']];
+const SR=[['tous','Toutes sources'],['ref','Référençor'],['arch','Archives des books']];
+const ST=[['tous','Tous statuts'],['livre','Livrés'],['cours','En cours'],['etude','Études'],['concours','Concours']];
+const stKey=s=>/livr/i.test(s)?'livre':/cours/i.test(s)?'cours':/concours/i.test(s)?'concours':'etude';
+const VIEWS=[['Monde',[20,25],1],['Europe',[8,48],3.2],['France',[2.4,46.6],7],['Paris',[2.33,48.866],720],['Chine',[112,33],3],['Russie',[46,54],3.6],['Afrique',[0,20],2.2],['Amériques',[-58,6],1.7]];
+function chips(el,list,key){el.innerHTML=list.map(([v,l])=>`<button class="chip" type="button" data-v="${esc(v)}" aria-pressed="${S[key]===v}">${esc(l)}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;chips(el,list,key);refresh();};}
+$('views').innerHTML=VIEWS.map(([l],i)=>`<button class="chip" type="button" data-i="${i}">${L.views[i]||l}</button>`).join('');
+$('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=VIEWS[+b.dataset.i];fly(v[1],v[2]);};
+
+
+const okW=()=>true;
+const okSr=p=>S.sr==='tous'||(S.sr==='arch'?!!p.h:!p.h);
+function visibleData(){
+  return S.data.filter(p=>okW(p)&&okSr(p)&&(S.ag==='tous'||p.a===S.ag||p.a==='Les deux')&&(S.st==='tous'||stKey(p.s)===S.st)&&(S.year==null||(p.y!=null&&p.y<=S.year))&&(S.ya==null||(p.y!=null&&p.y>=S.ya)));
+}
+function refresh(){S.vis=visibleData();hist();draw();}
+
+/* ---------- Frise ---------- */
+let Y0=1960,Y1=2030;
+function hist(){
+  const base=S.data.filter(p=>okW(p)&&okSr(p)&&(S.ag==='tous'||p.a===S.ag||p.a==='Les deux')&&(S.st==='tous'||stKey(p.s)===S.st)&&p.y!=null);
+  const c=new Array(Y1-Y0+1).fill(0);base.forEach(p=>{if(p.y>=Y0&&p.y<=Y1)c[p.y-Y0]++;});
+  const m=Math.max(1,...c);
+  $('hist').innerHTML=c.map((n,i)=>`<i style="height:${n?Math.max(2,n/m*100):0}%" class="${(S.year!=null&&Y0+i>S.year)||(S.ya!=null&&Y0+i<S.ya)?'off':''}" title="${Y0+i}"></i>`).join('');
+}
+function setRange(a,b){
+  S.ya=a<=Y0?null:a;S.year=b>=Y1?null:b;
+  const A=S.ya,B=S.year;
+  $('yrB').textContent=A==null&&B==null?L.all:A!=null&&B!=null?(A===B?A:A+'–'+String(B).slice(-2)):A!=null?A:B;
+  $('yrS').textContent=A==null&&B==null?L.allY:A!=null&&B!=null?(A===B?L.of(A):L.ofTo(A,B)):A!=null?L.since(A):L.until(B);
+  refresh();
+}
+function setYear(v){setRange(+$('yrA').value,v);}
+$('yr').addEventListener('input',e=>{stopPlay();let b=+e.target.value,a=+$('yrA').value;if(b<a){b=a;e.target.value=b;}setRange(a,b);});
+$('yrA').addEventListener('input',e=>{stopPlay();let a=+e.target.value,b=+$('yr').value;if(a>b){a=b;e.target.value=a;}setRange(a,b);
+  // poignée basse au-dessus quand elle touche la haute à droite
+  e.target.style.zIndex=a>Y1-3?3:'';});
+let playT=null;
+function stopPlay(){if(playT){clearInterval(playT);playT=null;$('playIco').innerHTML='<path d="M2 1l11 6-11 6z"/>';}}
+$('play').onclick=()=>{
+  if(playT)return stopPlay();
+  let v=S.year==null||S.year>=Y1-1?Math.max(Y0,+$('yrA').value):S.year;
+  $('playIco').innerHTML='<path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/>';
+  playT=setInterval(()=>{v++;$('yr').value=v;setYear(v);if(v>=Y1){stopPlay();}},reduce?40:180);
+};
+
+/* ---------- Dessin ---------- */
+// marges imposées par la page qui intègre (postMessage {cst:'pad',l,r}) ou par ?w= (largeur de la grille)
+let PL=null,PR=null;addEventListener('message',e=>{const d=e.data;if(d&&d.cst==='pad'&&isFinite(d.l)&&isFinite(d.r)){PL=Math.max(14,+d.l);PR=Math.max(14,+d.r);resize();}});
+function side(){const w=+QS.get('w');if(!w&&PL==null)return;const mob=innerWidth<700,c=document.body.classList.contains('carded')&&!mob;
+  const sl=mob?14:PL!=null?PL:Math.max(22,Math.round((innerWidth-w)/2)),sr=mob?14:PR!=null?PR:sl;
+  const t=document.querySelector('.top'),m=document.querySelector('.time'),n=$('note');
+  t.style.paddingLeft=sl+'px';t.style.paddingRight=(c?422:sr)+'px';m.style.paddingLeft=sl+'px';m.style.paddingRight=(c?422:sr)+'px';if(n)n.style.left=sl+'px';}
+function resize(){side();DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;fx.width=W*DPR;fx.height=H*DPR;S.sky=null;
+  if(W<700){const t=document.querySelector('.top').getBoundingClientRect().bottom,b=document.querySelector('.time').getBoundingClientRect().top,a=Math.max(200,b-t);
+    K0=Math.min(W*.46,a*.46);proj.translate([W/2,t+a/2]);}
+  else{const cw=document.body.classList.contains('carded')?400:0;K0=Math.min(W,H)*0.40;proj.translate([(W-cw)/2,H/2+10]);}
+  proj.clipExtent([[-20,-20],[W+20,H+20]]);draw();}
+addEventListener('resize',resize);
+const LABELS=[['la Seine',[2.302,48.8595]],['Puteaux',[2.235,48.8875]],['Issy-les-Moulineaux',[2.262,48.822]],['Boulogne-Billancourt',[2.226,48.8355]],['Saint-Denis',[2.352,48.932]],['Neuilly',[2.262,48.8865]],['Montrouge',[2.314,48.8135]]];
+const inEU=()=>{const c=[-S.rot[0],-S.rot[1]];return c[0]>-14&&c[0]<22&&c[1]>33&&c[1]<62;};
+const fx=$('fx'),fctx=fx.getContext('2d');
+const SPR=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.05,'rgba(255,255,255,.95)');gr.addColorStop(.14,'rgba(255,255,255,.42)');gr.addColorStop(.32,'rgba(255,255,255,.12)');gr.addColorStop(.6,'rgba(255,255,255,.03)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr;g.fillRect(0,0,64,64);return c;})();
+const GLY='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>-+';
+const PARIS=[2.3045,48.8435];
+(function(){const el=document.getElementById('ttl'),T='CONSTELLATION';if(reduce)return;const t0=performance.now();
+  (function f(now){const k=Math.min(T.length,Math.floor((now-t0-300)/70));let s=T.slice(0,Math.max(0,k));
+    for(let i=Math.max(0,k);i<Math.min(T.length,Math.max(0,k)+3);i++)s+=GLY[(Math.floor(now/50)+i*7)%GLY.length];
+    el.textContent=s||'\u00a0';if(k<T.length)requestAnimationFrame(f);else el.textContent=T;})(t0);})();
+function draw(){
+  if(!S.land)return;
+  proj.rotate([S.rot[0],S.rot[1]]).scale(K0*S.z);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#08090b';ctx.fillRect(0,0,W,H);
+  // ciel : étoiles fixes très discrètes
+  if(!S.sky){S.sky=Array.from({length:Math.round(W*H/5000)},()=>[Math.random()*W,Math.random()*H,Math.random()*.35+.05,Math.random()<.1?1.2:.7]);}
+  ctx.fillStyle='#fff';for(const [x,y,a,r] of S.sky){ctx.globalAlpha=a;ctx.fillRect(x,y,r,r);}ctx.globalAlpha=1;
+  // halo d'atmosphère et disque
+  const [cx,cy]=proj.translate(),R0=proj.scale();
+  if(R0<Math.max(W,H)*1.5){const g=ctx.createRadialGradient(cx,cy,R0*.98,cx,cy,R0*1.12);g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R0*1.12,0,7);ctx.fill();}
+  {const gg=ctx.createRadialGradient(cx-R0*.3,cy-R0*.35,0,cx,cy,R0);gg.addColorStop(0,'#15171b');gg.addColorStop(1,'#0b0c0f');ctx.fillStyle=gg;}ctx.beginPath();path({type:'Sphere'});ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.setLineDash([]);ctx.beginPath();path({type:'Sphere'});ctx.stroke();
+  if(S.z<14){ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=.5;ctx.setLineDash([1,4]);ctx.beginPath();path(grat);ctx.stroke();}
+  const eu=inEU(),fine=S.z>6&&S.eu&&eu;
+  ctx.setLineDash([]);ctx.strokeStyle='rgba(255,255,255,.42)';ctx.lineWidth=.8;ctx.beginPath();path(fine?S.eu:S.land);ctx.stroke();
+  if(S.borders){ctx.strokeStyle='rgba(255,255,255,.27)';ctx.lineWidth=.55;ctx.setLineDash([2,3]);ctx.beginPath();path(S.borders);ctx.stroke();ctx.setLineDash([]);}
+  if(S.deps&&eu&&S.z>4.5&&S.z<90){ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=.5;ctx.setLineDash([1,2]);ctx.beginPath();path(S.deps);ctx.stroke();ctx.setLineDash([]);}
+  if(S.idf&&eu&&S.z>40){
+    ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=.5;ctx.setLineDash([1,2]);ctx.beginPath();path(S.idf.com);ctx.stroke();
+    ctx.setLineDash([]);ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=.7;ctx.beginPath();path(S.idf.arr);ctx.stroke();
+    ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle='rgba(255,255,255,.22)';
+    if(S.z<250){ctx.lineWidth=S.z>150?2.5:1.4;ctx.beginPath();path(S.idf.riv);ctx.stroke();}
+    else{ctx.lineWidth=Math.min(12,S.z/120);ctx.beginPath();path(S.idf.seine);ctx.stroke();}
+    ctx.lineCap='butt';
+  }
+  // constellation : arcs depuis l'agence, rue Lecourbe, vers les projets lointains
+  if(S.z<6&&S.vis){const seen=new Set();ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=.6;ctx.beginPath();
+    for(const p of S.vis){const k=Math.round(p.lo/2)+','+Math.round(p.la/2);if(seen.has(k))continue;
+      if(d3.geoDistance(PARIS,[p.lo,p.la])<.13)continue;seen.add(k);path({type:'LineString',coordinates:[PARIS,[p.lo,p.la]]});}
+    ctx.stroke();}
+  labels();
+  points();
+}
+const QUART=[['Marais',[2.359,48.859]],['Montmartre',[2.341,48.886]],['Saint-Germain-des-Prés',[2.333,48.854]],['Quartier latin',[2.347,48.849]],['Opéra',[2.332,48.871]],['Champs-Élysées',[2.305,48.869]],['Trocadéro',[2.288,48.862]],['Invalides',[2.313,48.856]],['Montparnasse',[2.322,48.842]],['Bercy',[2.383,48.834]],['Bastille',[2.369,48.853]],['République',[2.364,48.867]],['Belleville',[2.384,48.872]],['Batignolles',[2.316,48.887]],['Saint-Lazare',[2.326,48.876]],['Les Halles',[2.346,48.862]],['Île de la Cité',[2.347,48.855]],['Front de Seine',[2.286,48.848]],['Paris Rive Gauche',[2.376,48.83]],['Nation',[2.396,48.848]],['Monceau',[2.309,48.879]],['Auteuil',[2.258,48.847]],['Passy',[2.28,48.857]],['La Défense',[2.239,48.892]],['Plaine Saint-Denis',[2.36,48.914]]];
+function labels(){
+  // calcule les repères visibles ; le dessin (animé) se fait sur le calque fx
+  const c=[-S.rot[0],-S.rot[1]],boxes=[],out=[],[cx,cy]=proj.translate(),R=proj.scale();
+  const put=(txt,ll,sz,ls,kind,lim)=>{const d=d3.geoDistance(ll,c);if(d>lim)return;const xy=proj(ll);if(!xy)return;
+    ctx.font='300 '+sz+'px Plex, monospace';try{ctx.letterSpacing=ls+'px';}catch(e){}const w=ctx.measureText(txt).width;
+    const bx=[xy[0]-w/2-7,xy[1]-sz/2-5,w+14,sz+10];
+    // jamais hors du disque terrestre
+    for(const [x,y] of [[bx[0],bx[1]],[bx[0]+bx[2],bx[1]],[bx[0],bx[1]+bx[3]],[bx[0]+bx[2],bx[1]+bx[3]]])if((x-cx)**2+(y-cy)**2>(R*.97)**2)return;
+    if(bx[0]<0||bx[1]<(W<700?0:125)||bx[0]+bx[2]>W||bx[1]+bx[3]>H-105)return;
+    if(boxes.some(q=>bx[0]<q[0]+q[2]&&bx[0]+bx[2]>q[0]&&bx[1]<q[1]+q[3]&&bx[1]+bx[3]>q[1]))return;boxes.push(bx);
+    // atténuation vers le bord du globe
+    const edge=Math.max(0,Math.min(1,(lim-d)/.25));
+    out.push({k:kind+txt,t:txt,x:xy[0],y:xy[1],w,sz,ls,e:edge});};
+  if(S.cl&&S.z>=1.9&&S.z<40){const cap=S.z<2.6?12:S.z<4?18:26;
+    for(const [t,ll] of S.cl){if(out.length>=cap)break;put(LANG==='zh'?(CTRY[t]||t):t.toUpperCase(),ll,LANG==='zh'?8:6.5,LANG==='zh'?3:2.2,'c',1.15);}}
+  const near=(ll,km)=>{const k=Math.cos(ll[1]*Math.PI/180);for(const p of S.vis||[]){const dx=(p.lo-ll[0])*111*k,dy=(p.la-ll[1])*111;if(dx*dx+dy*dy<km*km)return true;}return false;};
+  if(S.idf&&inEU()){
+    if(S.z>110)S.idf.arrLab.forEach(([t,ll])=>near(ll,1.1)&&put((parseInt(t)<10?'0':'')+parseInt(t),ll,7,1,'a',1.5));
+    if(S.z>140)S.idf.comLab.forEach(([t,ll])=>near(ll,.9)&&put(t.toUpperCase(),ll,5.5,1.4,'m',1.5));
+    if(S.z>900)QUART.forEach(([t,ll])=>near(ll,.45)&&put(t.toUpperCase(),ll,6,1.6,'q',1.5));
+  }
+  try{ctx.letterSpacing='0px';}catch(e){}
+  const now=performance.now(),seen=S.labSeen||(S.labSeen=new Map()),keep=new Map();
+  for(const l of out){l.t0=seen.has(l.k)?seen.get(l.k):now;keep.set(l.k,l.t0);}
+  S.labSeen=keep;S.labs=out;
+}
+function hud(t){
+  if(!S.labs||!S.labs.length)return;
+  fctx.save();fctx.textAlign='left';fctx.textBaseline='middle';fctx.fillStyle='#fff';fctx.strokeStyle='#fff';fctx.lineWidth=.6;
+  for(const l of S.labs){
+    const age=reduce?9e9:t-l.t0,p=Math.min(1,age/700),fr=Math.min(1,age/260),e=l.e;
+    if(e<=0)continue;
+    // cadre : quatre coins qui se déploient depuis le centre
+    const hw=(l.w/2+6)*(.35+.65*fr),hh=l.sz/2+4,x=l.x,y=l.y,a=Math.min(3,hw);
+    fctx.globalAlpha=.32*e*fr;fctx.beginPath();
+    for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const X=x+sx*hw,Y=y+sy*hh;fctx.moveTo(X-sx*a,Y);fctx.lineTo(X,Y);fctx.lineTo(X,Y-sy*a);}
+    fctx.stroke();
+    // texte : décodage lettre à lettre
+    if(age>120){const n=l.t.length,q=Math.min(n,Math.floor(n*Math.min(1,(age-120)/520)));
+      let s=l.t.slice(0,q);if(q<n){for(let i=q;i<Math.min(n,q+3);i++)s+=l.t[i]===' '?' ':GLY[(Math.floor(t/45)+i*7)%GLY.length];}
+      fctx.font='300 '+l.sz+'px Plex, monospace';try{fctx.letterSpacing=l.ls+'px';}catch(e){}
+      fctx.globalAlpha=(.2+.22*p)*e;fctx.fillText(s,x-l.w/2+l.ls/2,y+.5);}
+  }
+  try{fctx.letterSpacing='0px';}catch(e){}fctx.restore();fctx.globalAlpha=1;
+}
+function points(){
+  const c=[-S.rot[0],-S.rot[1]],out=[];
+  for(const p of S.vis||[]){
+    if(d3.geoDistance([p.lo,p.la],c)>Math.PI/2-.02)continue;
+    const xy=proj([p.lo,p.la]);if(!xy||xy[0]<-30||xy[0]>W+30||xy[1]<-30||xy[1]>H+30)continue;
+    out.push({x:xy[0],y:xy[1],p});
+  }
+  S.drawn=out;stars(performance.now());
+}
+function stars(t){
+  fctx.setTransform(DPR,0,0,DPR,0,0);fctx.clearRect(0,0,W,H);
+  const g=Math.max(6,Math.min(15,5+Math.log2(S.z+1)*1.5)),cell=Math.max(6,g*(S.z<3?1.1:.55)),bins=new Map();
+  for(const d of S.drawn){const k=Math.round(d.x/cell)+':'+Math.round(d.y/cell);let c=bins.get(k);
+    if(!c){c={x:0,y:0,n:0,b:0,f:d.p.f,ph:d.p.ph};bins.set(k,c);}
+    c.x+=d.x;c.y+=d.y;c.n++;c.b=1;}
+  fctx.globalCompositeOperation='lighter';
+  for(const c of bins.values()){const x=c.x/c.n,y=c.y/c.n,ln=Math.log2(c.n),tw=reduce?1:.85+.15*Math.sin(t*.0016*c.f+c.ph);
+    const r=g*(1+ln*.22),a=Math.min(.5,.42+ln*.02)*tw;
+    fctx.globalAlpha=a;fctx.drawImage(SPR,x-r,y-r,r*2,r*2);
+    if(c.n>=4){const r2=r*(1.6+ln*.25);fctx.globalAlpha=Math.min(.1,.03+ln*.015)*tw;fctx.drawImage(SPR,x-r2,y-r2,r2*2,r2*2);}
+    fctx.globalAlpha=.95;fctx.fillStyle='#fff';const cs=1.3+Math.min(1.6,ln*.3);fctx.beginPath();fctx.arc(x,y,cs/2+.2,0,7);fctx.fill();}
+  fctx.globalCompositeOperation='source-over';fctx.globalAlpha=1;
+  for(const p of [S.sel,S.hover]){if(!p)continue;const d=S.drawn.find(x=>x.p===p);if(!d)continue;
+    fctx.strokeStyle='#fff';fctx.lineWidth=1;fctx.beginPath();fctx.arc(d.x,d.y,p===S.sel?12:9,0,7);fctx.stroke();}
+  // projets ayant une page sur le site : anneau net, toujours lisible
+  {const seenW=new Set();fctx.save();fctx.strokeStyle='#fff';fctx.lineWidth=.9;const rr=S.z<3?4.2:5.2;
+  for(const d of S.drawn||[]){if(!S.mark||!d.p.w)continue;const k=Math.round(d.x/3)+','+Math.round(d.y/3);if(seenW.has(k))continue;seenW.add(k);
+    fctx.globalAlpha=d.p===S.hover?1:.78;fctx.beginPath();fctx.arc(d.x,d.y,rr,0,7);fctx.stroke();}
+  fctx.restore();fctx.globalAlpha=1;}
+  // projets phares : anneau fixe + onde lente
+  const done=new Set();fctx.save();fctx.globalCompositeOperation='source-over';fctx.strokeStyle='#fff';
+  for(const d of S.drawn||[]){if(!d.p.star)continue;const k=Math.round(d.x)+','+Math.round(d.y);if(done.has(k))continue;done.add(k);
+    fctx.lineWidth=.7;fctx.globalAlpha=.55;fctx.beginPath();fctx.arc(d.x,d.y,6,0,7);fctx.stroke();
+    if(!reduce)for(const off of [0,.5]){const q=((t/3600)+off)%1;fctx.globalAlpha=.4*(1-q)*(1-q);fctx.lineWidth=.6;fctx.beginPath();fctx.arc(d.x,d.y,6+q*22,0,7);fctx.stroke();}}
+  fctx.restore();fctx.globalAlpha=1;
+  hud(t);
+}
+(function loop(t){if(!reduce&&!document.hidden&&S.drawn)stars(t);requestAnimationFrame(loop);})(0);
+
+/* ---------- Navigation ---------- */
+let anim=null;
+function fly(ll,zT,dur=1500,after){
+  cancelAnimationFrame(anim);
+  const c0=[-S.rot[0],-S.rot[1]],z0=S.z,ip=d3.geoInterpolate(c0,ll),dist=d3.geoDistance(c0,ll);
+  const bump=Math.min(2.6,dist*1.4+Math.max(0,Math.log(Math.max(z0,zT))-1)*.25*(dist>.02?1:0));
+  if(reduce)dur=1;const t0=performance.now();
+  const step=now=>{let t=Math.min(1,(now-t0)/dur);const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    const c=ip(e);S.rot=[-c[0],-c[1]];S.z=Math.exp(Math.log(z0)+(Math.log(zT)-Math.log(z0))*e-bump*Math.sin(Math.PI*e));draw();
+    if(t<1)anim=requestAnimationFrame(step);else after&&after();};
+  anim=requestAnimationFrame(step);
+}
+const clampZ=z=>Math.max(.7,Math.min(9000,z));
+function zoomAt(f,mx,my){
+  proj.rotate(S.rot).scale(K0*S.z);const p0=proj.invert([mx,my]);
+  S.z=clampZ(S.z*f);proj.scale(K0*S.z);const p1=proj.invert([mx,my]);
+  if(p0&&p1&&!isNaN(p0[0])&&!isNaN(p1[0])){S.rot[0]+=p1[0]-p0[0];S.rot[1]=Math.max(-89,Math.min(89,S.rot[1]+p1[1]-p0[1]));}
+  draw();
+}
+// intégration dans le site (iframe) : la molette fait défiler la page tant qu'on n'a pas cliqué sur le globe
+const EMB=(()=>{try{return window.self!==window.top||/[?&]embed/.test(location.search);}catch(e){return true;}})();let act=false,hT;
+if(EMB){document.documentElement.classList.add('emb');const h=document.createElement('div');h.id='ehint';h.textContent=L.click;document.body.appendChild(h);
+  cv.addEventListener('pointerdown',()=>{act=true;document.documentElement.classList.add('act');$('ehint').classList.remove('on');});
+  document.addEventListener('mouseleave',()=>{act=false;document.documentElement.classList.remove('act');});}
+function hint(){const h=$('ehint');h.classList.add('on');clearTimeout(hT);hT=setTimeout(()=>h.classList.remove('on'),1400);}
+cv.addEventListener('wheel',e=>{if(EMB&&!act){hint();return;}e.preventDefault();cancelAnimationFrame(anim);zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),e.clientX,e.clientY);},{passive:false});
+const ptrs=new Map();let moved=0,pinch0=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;cancelAnimationFrame(anim);stopIntro();
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:S.z};}});
+cv.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId)){hoverAt(e.clientX,e.clientY);return;}
+  const last=ptrs.get(e.pointerId),dx=e.clientX-last[0],dy=e.clientY-last[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+  if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);const f=pinch0.z*d/pinch0.d/S.z;zoomAt(f,(a[0]+b[0])/2,(a[1]+b[1])/2);return;}
+  cv.classList.add('drag');const k=K0*S.z;
+  S.rot[0]+=dx/k/RAD;S.rot[1]=Math.max(-89,Math.min(89,S.rot[1]-dy/k/RAD));draw();
+});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null;cv.classList.remove('drag');if(moved<5&&e.type==='pointerup')clickAt(e.clientX,e.clientY);};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{$('tip').style.display='none';S.hover=null;});
+const near=(x,y)=>{const r=S.z>300?9:11;return S.drawn.filter(d=>Math.hypot(d.x-x,d.y-y)<=r);};
+const spreadOf=ms=>d3.max(ms,a=>d3.max(ms,b=>d3.geoDistance([a.lo,a.la],[b.lo,b.la])))||0;
+// liste directe si le groupe est petit ou serré (moins de ~2 km), sinon on zoome
+const asList=ms=>ms.length<=6||spreadOf(ms)<3e-4||S.z>=8000;
+function hoverAt(x,y){const g=near(x,y),tip=$('tip');
+  if(g.length){const ms=g.map(d=>d.p);tip.style.display='block';tip.style.left=x+'px';tip.style.top=y+'px';
+    tip.textContent=ms.length===1?ms[0].n+(ms[0].w?'  →':''):(asList(ms)?L.here(ms.length):L.many);cv.style.cursor='pointer';}
+  else{tip.style.display='none';cv.style.cursor='';}
+  S.hover=g.length===1?g[0].p:null;}
+function clickAt(x,y){const g=near(x,y);if(!g.length)return;
+  if(g.length===1)return openP(g[0].p);
+  const ms=g.map(d=>d.p),sp=spreadOf(ms);
+  if(asList(ms))return openList(ms);
+  const c=d3.geoCentroid({type:'MultiPoint',coordinates:ms.map(p=>[p.lo,p.la])});
+  fly(c,clampZ(Math.min(S.z*5,(Math.min(W,H)*.3)/(K0*Math.max(sp,1e-5)))),1000);
+}
+
+/* ---------- Fiche ---------- */
+const PREC={adresse:'',quartier:'Position approchée (quartier).',ville:'Position approchée (ville).',nom:'Position déduite du nom du projet, à confirmer.',region:'Position approchée (région).',pays:'Position approchée (pays).'};
+const SRCL={BK:'book de l\u2019agence 2005, catalogue raisonné',AR:'Architêtes (2010), listing des opérations, signalé « à contrôler »',LN:'Livre noir, liste chronologique des réalisations',LB:'Livre noir, pages projets'};
+const agL=a=>a==='Les deux'?L.both:a==='Bechu'?(LANG==='zh'?'贝叙联合设计':'Bechu & Associés'):a;
+const STL=s=>/livr/i.test(s)?'Livré':/lauréat/i.test(s)?'Lauréat':/concours/i.test(s)?'Concours':/étude|projet/i.test(s)?'Étude':/en cours/i.test(s)?'En cours':'';
+function openP(p,noFly){S.sel=p;
+  const yr=p.y0&&p.y0!==p.y?`${p.y0}–${p.y}`:(p.y??'');
+  let st=STL(p.s);if(st==='En cours'&&p.y&&p.y<2015)st='';
+  const facts=[[p.y0&&p.y0!==p.y?L.per:L.yr1,yr],[L.st,st?(L.STL[st]||st):''],[L.ag,agL(p.a)],[L.prog,p.t&&p.t!=='À qualifier'?progL(p.t):'']].filter(f=>f[1]);
+  $('cardIn').innerHTML=`<h2>${esc(p.n)}</h2><p class="lieu">${esc(p.l||'')}</p>
+  <dl class="facts">${facts.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+  ${p.p?`<p class="phrase">${esc(p.p)}</p>`:''}
+  ${p.w?`<a class="wlk" href="${esc(webURL(p))}" target="_top">${T.see}<em aria-hidden="true">→</em></a>`:''}`;
+  const o=p.lk&&S.data.find(q=>(q.n0||q.n)===p.lk);
+  if(o){const b=document.createElement('button');b.type='button';b.className='lk';
+    b.innerHTML=`${esc(L.same(o.y>p.y))}<b>${esc(o.n)}</b> · ${o.y0&&o.y0!==o.y?o.y0+'–'+o.y:o.y}`;
+    b.onclick=()=>{openP(o,true);draw();};$('cardIn').appendChild(b);}
+  $('card').classList.add('open');document.body.classList.add('carded');resize();
+  if(!noFly){const c=[-S.rot[0],-S.rot[1]];if(d3.geoDistance(c,[p.lo,p.la])>.3/S.z){const fr=p.lo>-5&&p.lo<10&&p.la>41&&p.la<51.5;fly([p.lo,p.la],Math.max(S.z,p.q==='adresse'?2400:p.q==='quartier'?(fr?500:60):p.q==='ville'?(fr?150:30):12),1300);}else draw();}
+}
+function openList(ms){S.sel=null;
+  ms=[...ms].sort((a,b)=>(!!b.w-!!a.w)||(b.star||0)-(a.star||0)||(b.y||0)-(a.y||0));
+  $('cardIn').innerHTML=`<h2>${esc(ms[0].l||L.projs)}</h2><p class="lieu">${esc(L.sev)}</p>
+  <ul class="list">${ms.map((p,i)=>`<li><button type="button" data-i="${i}"><b>${esc(p.n)}${p.w?`<i>${T.page}</i>`:''}</b><span>${p.y??''}</span></button></li>`).join('')}</ul>`;
+  $('cardIn').querySelector('.list').onclick=e=>{const b=e.target.closest('button');if(b)openP(ms[+b.dataset.i],true),draw();};
+  $('card').classList.add('open');document.body.classList.add('carded');resize();
+}
+$('close').onclick=()=>{$('card').classList.remove('open');document.body.classList.remove('carded');resize();S.sel=null;draw();};
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('close').click();$('sugg').hidden=true;}});
+
+/* ---------- Recherche ---------- */
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let sIdx=-1,sRes=[];
+$('q').addEventListener('input',()=>{const q=norm($('q').value).trim();
+  if(q.length<2){$('sugg').hidden=true;return;}
+  const ws=q.split(/\s+/);sRes=S.data.filter(p=>{const h=norm(p.n+' '+p.l+' '+(p.n0||'')+' '+(p.l0||''));return ws.every(w=>h.includes(w));}).sort((a,b)=>!!b.w-!!a.w).slice(0,7);sIdx=-1;
+  $('sugg').innerHTML=sRes.length?sRes.map((p,i)=>`<li><button type="button" data-i="${i}">${esc(p.n)}<small>${esc(p.l)}${p.y?' · '+p.y:''}${p.w?`<i>· ${T.page}</i>`:''}</small></button></li>`).join(''):`<li><button type="button" disabled>${esc(L.none)}</button></li>`;
+  $('sugg').hidden=false;});
+$('q').addEventListener('keydown',e=>{const bs=[...$('sugg').querySelectorAll('button[data-i]')];if(!bs.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sIdx=(sIdx+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('on',i===sIdx));}
+  if(e.key==='Enter'){e.preventDefault();pick(sRes[Math.max(0,sIdx)]);}});
+$('sugg').onclick=e=>{const b=e.target.closest('button[data-i]');if(b)pick(sRes[+b.dataset.i]);};
+function pick(p){if(!p)return;$('sugg').hidden=true;$('q').value=p.n;
+  if(!S.vis.includes(p)){$('yr').value=Y1;$('yrA').value=Y0;setRange(Y0,Y1);}
+  openP(p);}
+
+/* ---------- Démarrage ---------- */
+let intro=true;function stopIntro(){intro=false;}
+// les copies hébergées sur WordPress commencent par une ligne « CST1 » (sinon la médiathèque refuse le fichier)
+async function getJ(u){const r=await fetch(u);if(!r.ok)throw new Error(u);const t=await r.text();return JSON.parse(t.startsWith('CST1\n')?t.slice(5):t);}
+(async()=>{
+  try{
+    const [data,arch,land,borders]=await Promise.all([getJ(ASSET('data.json')==='data.json'?'data.json?v=20261209':ASSET('data.json')),getJ(ASSET('archives.json')),getJ(ASSET('world-land.json')),getJ(ASSET('world-borders.json'))]);
+    if(LANG==='zh'){try{const [dz,az]=await Promise.all([getJ(ASSET('data-zh.json')),getJ(ASSET('archives-zh.json'))]);
+      const ov=(arr,zz)=>arr.forEach((p,i)=>{const z=zz[i];if(!z)return;p.n0=p.n;p.l0=p.l;if(z.n)p.n=z.n;if(z.l)p.l=z.l;if(z.p)p.p=z.p;});ov(data,dz);ov(arch,az);}catch(e){}}
+    S.data=data.concat(arch);S.data.forEach(p=>{p.f=.6+Math.random()*.9;p.ph=Math.random()*6.3;});S.land=land;S.borders=borders;
+    const ys=S.data.map(p=>p.y).filter(Boolean);Y0=Math.floor(Math.min(...ys)/10)*10;Y1=Math.max(...ys,new Date().getFullYear())+1;
+    $('yr').min=Y0;$('yr').max=Y1;$('yr').value=Y1;$('yrA').min=Y0;$('yrA').max=Y1;$('yrA').value=Y0;$('y0').textContent=Y0;$('y1').textContent=Y1-1;
+    $('load').remove();
+    {const nw=new Set(S.data.filter(p=>p.w).map(p=>p.w)).size,b=$('webt');
+     S.mark=QS.has('pages');b.checked=S.mark;$('webtL').textContent=T.n(nw);
+     b.onchange=()=>{S.mark=b.checked;draw();};}
+    resize();refresh();
+    if(!reduce)fly([42,36],1.15,2600);else{S.rot=[-42,-36];S.z=1.25;draw();}
+    getJ(ASSET('land-eu10.json')).then(g=>{S.eu=g;draw();}).catch(()=>{});
+    getJ(ASSET('deps.json')).then(g=>{S.deps=g;draw();}).catch(()=>{});
+    getJ(ASSET('idf.json')).then(g=>{S.idf=g;draw();}).catch(()=>{});
+    getJ(ASSET('countries-lab.json')).then(g=>{S.cl=g;draw();}).catch(()=>{});
+  }catch(err){$('load').textContent=L.err;}
+})();
+}
+</script>
+</body>
+</html>

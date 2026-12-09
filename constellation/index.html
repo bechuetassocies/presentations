@@ -491,7 +491,8 @@ function pick(p){if(!p)return;$('sugg').hidden=true;$('q').value=p.n;
 
 /* ---------- Démarrage ---------- */
 let intro=true;function stopIntro(){intro=false;}
-async function getJ(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json();}
+// les copies hébergées sur WordPress commencent par une ligne « CST1 » (sinon la médiathèque refuse le fichier)
+async function getJ(u){const r=await fetch(u);if(!r.ok)throw new Error(u);const t=await r.text();return JSON.parse(t.startsWith('CST1\n')?t.slice(5):t);}
 (async()=>{
   try{
     const [data,arch,land,borders]=await Promise.all([getJ(ASSET('data.json')==='data.json'?'data.json?v=20261209':ASSET('data.json')),getJ(ASSET('archives.json')),getJ(ASSET('world-land.json')),getJ(ASSET('world-borders.json'))]);
