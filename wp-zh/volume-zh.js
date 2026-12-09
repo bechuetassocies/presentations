@@ -44,17 +44,16 @@
       var U = '/wp-content/uploads/2026/12/';
       var ff = document.createElement('style');
       ff.textContent = '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-regular-v2.woff2) format("woff2");font-weight:100 450;font-display:swap}' +
-        '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-medium-v2.woff2) format("woff2");font-weight:451 900;font-display:swap}' +
-        '@font-face{font-family:"LXGW WenKai";src:url(' + U + 'lxgw-wenkai-gb-medium-v2.woff2) format("woff2");font-weight:100 900;font-display:swap}';
+        '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-medium-v2.woff2) format("woff2");font-weight:451 900;font-display:swap}';
       document.head.appendChild(ff);
-      /* l'accent Garamond italique devient LXGW WenKai (楷体) */
+      /* l'accent Garamond italique passe en Altform + Noto Sans SC (romain) */
       document.querySelectorAll('body *').forEach(function (el) {
         if (/EB Garamond/i.test(getComputedStyle(el).fontFamily)) el.classList.add('zh-acc');
       });
       var st = document.createElement('style');
       st.textContent =
         'body.v-zh *:not(.zh-acc){font-family:Altform,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif!important}' +
-        'body.v-zh .zh-acc,body.v-zh .zh-acc *{font-family:"LXGW WenKai","Noto Serif SC",serif!important;font-style:normal!important;font-weight:700!important}' +
+        'body.v-zh .zh-acc,body.v-zh .zh-acc *{font-family:Altform,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif!important;font-style:normal!important;font-weight:500!important}' +
         'body.v-zh p{line-height:1.95;letter-spacing:.02em}' +
         'body.v-zh h1,body.v-zh h2,body.v-zh h3{letter-spacing:.06em;font-weight:500!important;text-wrap:balance}' +
         'body.v-zh .zh-acc{text-wrap:balance}' +

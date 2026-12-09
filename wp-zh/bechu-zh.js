@@ -110,8 +110,7 @@
       var U = '/wp-content/uploads/2026/12/', ff = document.createElement('style');
       ff.textContent = '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-light-v2.woff2) format("woff2");font-weight:100 349;font-display:swap}' +
         '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-regular-v2.woff2) format("woff2");font-weight:350 549;font-display:swap}' +
-        '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-bold-v2.woff2) format("woff2");font-weight:550 900;font-display:swap}' +
-        '@font-face{font-family:"LXGW WenKai";src:url(' + U + 'lxgw-wenkai-gb-medium-v2.woff2) format("woff2");font-weight:100 900;font-display:swap}';
+        '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-bold-v2.woff2) format("woff2");font-weight:550 900;font-display:swap}';
       document.head.appendChild(ff);
       var st = document.createElement('style');
       st.textContent = 'html[lang="zh-Hans"] body, html[lang="zh-Hans"] body *{font-family:Altform,"DM Sans","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif!important}' +
@@ -121,8 +120,8 @@
         'html[lang="zh-Hans"] h2{line-height:1.3!important}';
       if (/^\/zh\/volume-abc\//.test(p)) st.textContent += 'html body footer.bf{background:#F7F4EF!important}';
       document.head.appendChild(st);
-      /* textes en Garamond italique (page Volume ABC) : LXGW WenKai, sans faux italique */
-      var acc = function () { document.querySelectorAll('body *').forEach(function (el) { if (/Garamond/i.test(getComputedStyle(el).fontFamily) && /[\u4e00-\u9fff]/.test(el.textContent)) { el.style.setProperty('font-family', '"LXGW WenKai",serif', 'important'); el.style.setProperty('font-style', 'normal', 'important'); } }); };
+      /* textes en Garamond italique (page Volume ABC) : Altform + Noto Sans SC, sans faux italique */
+      var acc = function () { document.querySelectorAll('body *').forEach(function (el) { if (/Garamond/i.test(getComputedStyle(el).fontFamily) && /[\u4e00-\u9fff]/.test(el.textContent)) { el.style.setProperty('font-family', 'Altform,"DM Sans","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif', 'important'); el.style.setProperty('font-style', 'normal', 'important'); } }); };
       acc(); setTimeout(acc, 1500);
       tr(document.body); fixLinks(document.body);
       var obs = new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { tr(n); fixLinks(n); } else if (n.nodeType === 3 && n.parentNode) tr(n.parentNode); }); }); });
