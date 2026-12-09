@@ -1,0 +1,84 @@
+/* Volume ABC — version chinoise (/zh/), 09/12/2026.
+   Pages chinoises sous /zh/ (fiches : /zh/projects/<même identifiant>/).
+   ZH = pages chinoises qui existent : ajouter chaque nouvelle page ici. */
+(function () {
+  var ZH = ['/zh/', '/zh/projects/', '/zh/projects/chateau-de-chengdu/'];
+  var TXT = {
+    'Projets': '项目', 'Atelier': '工坊', 'Le studio': '工作室', 'Regards': '观点', 'Contact': '联系',
+    'Explorer': '浏览', 'Mentions légales': '法律声明', 'Suivre': '关注',
+    'Architecture d’intérieur & design, depuis 35 ans.': '室内建筑与设计，35 年匠心。',
+    'Agence-sœur de': '姊妹事务所：'
+  };
+  var p = location.pathname;
+  var isZH = /^\/zh(\/|$)/.test(p), isEN = /^\/en(\/|$)/.test(p);
+  function toZH(path) {
+    var m;
+    if (path === '/' || path === '/en/') return '/zh/';
+    if ((m = path.match(/^\/(?:en\/)?(?:projets|projects)\/([^\/]+)\/?$/))) return '/zh/projects/' + m[1] + '/';
+    if (/^\/(?:en\/)?(?:projets|projects)\/?$/.test(path)) return '/zh/projects/';
+    if (/^\/(?:le-studio|en\/studio)\/?$/.test(path)) return '/zh/studio/';
+    if (/^\/(?:en\/)?contact\/?$/.test(path)) return '/zh/contact/';
+    return null;
+  }
+  function fromZH(path, lang) {
+    var m, en = lang === 'en';
+    if (path === '/zh/' || path === '/zh') return en ? '/en/' : '/';
+    if ((m = path.match(/^\/zh\/projects\/([^\/]+)\/?$/))) return (en ? '/en/projects/' : '/projets/') + m[1] + '/';
+    if (/^\/zh\/projects\/?$/.test(path)) return en ? '/en/projects/' : '/projets/';
+    if (/^\/zh\/studio\/?$/.test(path)) return en ? '/en/studio/' : '/le-studio/';
+    if (/^\/zh\/contact\/?$/.test(path)) return en ? '/en/contact/' : '/contact/';
+    return en ? '/en/' : '/';
+  }
+  function has(path) { return ZH.indexOf(path) >= 0; }
+
+  function run() {
+    if (isZH) {
+      document.documentElement.lang = 'zh-Hans';
+      ['https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/300.css',
+       'https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/400.css',
+       'https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/700.css',
+       'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont/lxgwwenkai-bold.css'].forEach(function (u) {
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; document.head.appendChild(l);
+      });
+      /* l'accent Garamond italique devient LXGW WenKai (楷体) */
+      document.querySelectorAll('body *').forEach(function (el) {
+        if (/EB Garamond/i.test(getComputedStyle(el).fontFamily)) el.classList.add('zh-acc');
+      });
+      var st = document.createElement('style');
+      st.textContent =
+        'body.v-zh *:not(.zh-acc){font-family:Altform,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif!important}' +
+        'body.v-zh .zh-acc,body.v-zh .zh-acc *{font-family:"LXGW WenKai","Noto Serif SC",serif!important;font-style:normal!important;font-weight:700!important}' +
+        'body.v-zh p{line-height:1.95;letter-spacing:.02em}' +
+        'body.v-zh h1,body.v-zh h2{letter-spacing:.06em}';
+      document.head.appendChild(st);
+      document.body.classList.add('v-zh');
+      /* menu et pied de page */
+      var nodes = [];
+      document.querySelectorAll('header, footer, #site-navigation, .site-footer, .v-foot').forEach(function (s) {
+        var w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT, null), n; while ((n = w.nextNode())) nodes.push(n);
+      });
+      nodes.forEach(function (n) { var t = n.nodeValue.trim(); if (TXT[t]) n.nodeValue = n.nodeValue.replace(t, TXT[t]); });
+      document.querySelectorAll('header a[href], footer a[href], #site-navigation a[href], .v-foot a[href]').forEach(function (a) {
+        if (a.closest('.v-lang')) return;
+        var h = a.getAttribute('href'), m = h.match(/^(https?:\/\/[^\/]+)?(\/[^?#]*)$/);
+        if (!m || (m[1] && m[1].indexOf(location.host) < 0)) return;
+        var z = toZH(m[2]); if (z && has(z)) a.setAttribute('href', z);
+      });
+      var logo = document.querySelector('.site-branding a[rel="home"], header a[rel="home"]'); if (logo) { logo.setAttribute('href', '/zh/'); logo.setAttribute('aria-label', 'Volume abc，首页'); }
+    }
+    /* sélecteur de langue : FR / EN / 中文 */
+    var li = document.querySelector('.v-lang');
+    var here = isZH ? p : toZH(p);
+    if (li && (isZH || (here && has(here)))) {
+      var fr = isZH ? fromZH(p, 'fr') : (isEN ? null : p), en = isZH ? fromZH(p, 'en') : (isEN ? p : null);
+      var a = li.querySelector('a'); var frHref = fr || (a && !isEN ? p : a.getAttribute('href')); var enHref = en || (a ? a.getAttribute('href') : '/en/');
+      if (!isZH && isEN) { frHref = a.getAttribute('href'); enHref = p; }
+      li.innerHTML = '<a href="' + frHref + '" hreflang="fr" lang="fr"><span' + (!isZH && !isEN ? ' aria-current="true"' : '') + '>FR</span></a> / ' +
+        '<a href="' + enHref + '" hreflang="en" lang="en"><span' + (isEN ? ' aria-current="true"' : '') + '>EN</span></a> / ' +
+        '<a href="' + (isZH ? p : here) + '" hreflang="zh-Hans" lang="zh-Hans"><span' + (isZH ? ' aria-current="true"' : '') + '>中文</span></a>';
+      var s2 = document.createElement('style'); s2.textContent = '.v-lang{white-space:nowrap}.v-lang a{display:inline;padding:0!important}'; document.head.appendChild(s2);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 0); });
+  else setTimeout(run, 0);
+})();
