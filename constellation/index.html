@@ -77,7 +77,7 @@ html.emb #map{touch-action:pan-y}html.emb.act #map{touch-action:none}
   <div class="brand">
     <img src="symbole-blanc.png" alt="Bechu &amp; Associés">
     <h1 id="ttl" aria-label="Constellation">Constellation</h1>
-    <label class="webt"><input type="checkbox" id="webt" checked><i aria-hidden="true"></i><span id="webtL"></span></label>
+    <label class="webt"><input type="checkbox" id="webt"><i aria-hidden="true"></i><span id="webtL"></span></label>
 
   </div>
   <div class="side">
@@ -162,7 +162,7 @@ const LANG=QS.get('lang')==='en'?'en':'fr';
 // adresse du site : paramètre ?site=, sinon le site qui intègre la constellation, sinon le staging
 const SITE=(()=>{const q=QS.get('site');if(q)return q.replace(/\/$/,'');try{if(document.referrer){const o=new URL(document.referrer).origin;if(/bechu|volumeabc|instawp/.test(new URL(document.referrer).hostname))return o;}}catch(e){}return 'https://bechubacasable.instawp.site';})();
 const webURL=p=>SITE+(LANG==='en'?'/en/projects/':'/projets/')+p.w+'/';
-const T=LANG==='en'?{see:'See the project page',page:'page',n:n=>`Highlight the ${n} projects with a page`}:{see:'Voir la page du projet',page:'page',n:n=>`Signaler les ${n} projets qui ont une page sur le site`};
+const T=LANG==='en'?{see:'See the project page',page:'page',n:()=>'Show the projects with a page on the site'}:{see:'Voir la page du projet',page:'page',n:()=>'Montrer les projets qui ont une page sur le site'};
 const RAD=Math.PI/180, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv=$('map'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,K0=1;
@@ -476,7 +476,7 @@ async function getJ(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return
     $('yr').min=Y0;$('yr').max=Y1;$('yr').value=Y1;$('yrA').min=Y0;$('yrA').max=Y1;$('yrA').value=Y0;$('y0').textContent=Y0;$('y1').textContent=Y1-1;
     $('load').remove();
     {const nw=new Set(S.data.filter(p=>p.w).map(p=>p.w)).size,b=$('webt');
-     S.mark=!QS.has('nature');b.checked=S.mark;$('webtL').textContent=T.n(nw);
+     S.mark=QS.has('pages');b.checked=S.mark;$('webtL').textContent=T.n(nw);
      b.onchange=()=>{S.mark=b.checked;draw();};}
     resize();refresh();
     if(!reduce)fly([42,36],1.15,2600);else{S.rot=[-42,-36];S.z=1.25;draw();}
