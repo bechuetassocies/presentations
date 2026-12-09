@@ -3,8 +3,10 @@
    ZHF = fiches projets traduites : ajouter chaque nouvelle fiche ici.
    Dans la grille chinoise, une fiche non traduite renvoie vers sa version anglaise. */
 (function () {
-  var ZHF = ['celap-university', 'amenagement-urbain-de-pingyao', 'paris-impression', 'chateau-de-chengdu', 'inspire'];
-  var ZHP = ['/zh/', '/zh/projects/', '/zh/agency/', '/zh/contact/', '/zh/volume-abc/'];
+  var ZHF = ['inspire", "chateau-de-chengdu", "paris-impression", "amenagement-urbain-de-pingyao", "celap-university", "asari", "trudaine", "tour-d2", "ville-davray", "lycee-francais-de-moscou", "stade-al-shaab-le-corbusier", "cite-internationale-des-art-et-metiers", "lamentin", "empreinte", "la-nuque-de-lelephant-qingdao", "climate-city", "osez-josephine", "alliance-healthcare", "residence-wadi-hills", "estran", "perm-arts-towers", "hotel-de-pourtales", "quartier-edouard-vii", "ileo", "grand-stade-doujda", "hotel-haute-isle", "ile-seguin", "extension-en-mer", "expo-2025-ekaterinburg", "universite-mohammed-vi-polytechnique-de-laayoune", "ferme-algale", "hotel-thalasso-5-etoiles", "tour-testimonio", "oasis-urbaine", "coeur-boise", "faculte-de-medecine-mohammed-vi-de-laayoune", "royal-mansour-academy", "le-hub", "logements-a-istanbul", "moulins-soufflet", "philosophia", "residence-lecourbe", "amiter", "ecoquartier-du-heyritz", "neo-veo", "toul", "ecoquartier-de-coustayrac", "renaude", "upside", "impasse-marie-blanche", "le-new-corner", "quartier-saint-lazare", "republique-aubervilliers", "la-cartoucherie", "karma", "residences-miramar", "hotel-miramar-la-cigale", "nice-meridia", "domaine-des-pins", "11-23-rue-dalsace", "pavillon-gabriel", "pavillon-dauphine", "intown", "lisbonne-murillo", "vendome-cambon-capucines", "123-grenelle", "chateau-de-bercheres", "les-halles-de-montrouge", "skolkovo-innovation-center-district-11", "the-place", "les-mercuriales", "sways", "hotel-dieu-de-marseille", "usine-plastic-omnium", "sceaux", "cite-bergere", "campus-de-lism-dakar", "ecole-sainte-marie-de-neuilly", "clos-saint-louis", "equilis", "gare-lisch", "le-cirque-dhiver", "cigv", "mondo", "hunnu-city'];
+  /* ZHR = articles Regards traduits (les 10 plus récents) */
+  var ZHR = ['opal-habiter-notre-troisieme-peau", "agence-de-lannee-architecture-masterprize-2026", "manifeste-fondation-palladio-90-pour-cent", "premiere-pierre-residence-embleme-cartoucherie", "de-steria-a-equilis", "hunnu-city-oulan-bator", "bas-carbone-indispensable-non-suffisant", "inspire-trophees-construction-2026", "les-echos-14-rue-bergere", "sibca-2026-grand-palais'];
+  var ZHP = ['/zh/', '/zh/projects/', '/zh/agency/', '/zh/contact/', '/zh/volume-abc/', '/zh/regards/'];
   var p = location.pathname;
   var isZH = /^\/zh(\/|$)/.test(p), isEN = /^\/en(\/|$)/.test(p);
   function slugOf(path) { var m = path.match(/^\/(?:en\/)?(?:projets|projects)\/([^\/]+)\/?$/); return m ? m[1] : null; }
@@ -16,6 +18,9 @@
     if (/^\/(?:agence|en\/agency)\/?$/.test(path)) return '/zh/agency/';
     if (/^\/(?:en\/)?contact\/?$/.test(path)) return '/zh/contact/';
     if (/^\/(?:en\/)?volume-abc\/?$/.test(path)) return '/zh/volume-abc/';
+    if (/^\/(?:en\/)?regards\/?$/.test(path)) return '/zh/regards/';
+    var r = path.match(/^\/(?:en\/)?regards\/([^\/]+)\/?$/);
+    if (r) return ZHR.indexOf(r[1]) >= 0 ? '/zh/regards/' + r[1] + '/' : null;
     return null;
   }
   function fromZH(path, en) {
@@ -26,6 +31,8 @@
     if (/^\/zh\/agency\/?$/.test(path)) return en ? '/en/agency/' : '/agence/';
     if (/^\/zh\/contact\/?$/.test(path)) return en ? '/en/contact/' : '/contact/';
     if (/^\/zh\/volume-abc\/?$/.test(path)) return en ? '/en/volume-abc/' : '/volume-abc/';
+    if ((m = path.match(/^\/zh\/regards\/([^\/]+)\/?$/))) return (en ? '/en/regards/' : '/regards/') + m[1] + '/';
+    if (/^\/zh\/regards\/?$/.test(path)) return en ? '/en/regards/' : '/regards/';
     return en ? '/en/' : '/';
   }
   var UI = {
@@ -93,6 +100,7 @@
       var path = m[2], z = toZH(path), s = slugOf(path);
       if (z) a.setAttribute('href', z + (m[3] || ''));
       else if (s && !/^\/en\//.test(path)) a.setAttribute('href', '/en/projects/' + s + '/');
+      else { var rr = path.match(/^\/regards\/([^\/]+)\/?$/); if (rr) a.setAttribute('href', '/en/regards/' + rr[1] + '/'); }
     });
   }
   var LS = document.createElement('style'); LS.textContent = '.b-lang{white-space:nowrap}.b-lang a{display:inline!important;padding-left:0!important;padding-right:0!important}.b-lang .b-zh-lang{margin-left:2px}'; document.head.appendChild(LS);
@@ -124,7 +132,7 @@
     }
     /* sélecteur de langue : ajoute 中文 */
     var here = isZH ? p : toZH(p);
-    if (!here || (!isZH && ZHP.indexOf(here) < 0 && !/^\/zh\/projects\/.+/.test(here))) return;
+    if (!here || (!isZH && ZHP.indexOf(here) < 0 && !/^\/zh\/(projects|regards)\/.+/.test(here))) return;
     var sw = document.querySelectorAll('.b-lang, .lang-switch, [class*="lang"] a[hreflang]');
     var targets = document.querySelectorAll('.b-lang');
     targets.forEach(function (el) {
