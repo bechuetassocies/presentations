@@ -2,7 +2,7 @@
    Pages chinoises sous /zh/ (fiches : /zh/projects/<même identifiant>/).
    ZH = pages chinoises qui existent : ajouter chaque nouvelle page ici. */
 (function () {
-  var ZH = ['/zh/', '/zh/projects/', '/zh/projects/chateau-de-chengdu/'];
+  var ZH = ['/zh/', '/zh/projects/', '/zh/studio/', '/zh/contact/'].concat(['chateau-de-chengdu', '500-villas-hangzhou', 'ducasse-baccarat', 'boutique-chateau-de-versailles', 'ducasse-sur-seine', 'cafe-richelieu-louvre', 'olympia-backstages', 'inspire'].map(function (s) { return '/zh/projects/' + s + '/'; }));
   var TXT = {
     'Projets': '项目', 'Atelier': '工坊', 'Le studio': '工作室', 'Regards': '观点', 'Contact': '联系',
     'Explorer': '浏览', 'Mentions légales': '法律声明', 'Suivre': '关注',
@@ -34,7 +34,7 @@
   function run() {
     if (isZH) {
       document.documentElement.lang = 'zh-Hans';
-      ['https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/300.css',
+      ['https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/500.css',
        'https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/400.css',
        'https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/700.css',
        'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont/lxgwwenkai-bold.css'].forEach(function (u) {
@@ -49,7 +49,9 @@
         'body.v-zh *:not(.zh-acc){font-family:Altform,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif!important}' +
         'body.v-zh .zh-acc,body.v-zh .zh-acc *{font-family:"LXGW WenKai","Noto Serif SC",serif!important;font-style:normal!important;font-weight:700!important}' +
         'body.v-zh p{line-height:1.95;letter-spacing:.02em}' +
-        'body.v-zh h1,body.v-zh h2{letter-spacing:.06em}';
+        'body.v-zh h1,body.v-zh h2,body.v-zh h3{letter-spacing:.06em;font-weight:500!important;text-wrap:balance}' +
+        'body.v-zh .zh-acc{text-wrap:balance}' +
+        '.v-lang a span{font-size:inherit}';
       document.head.appendChild(st);
       document.body.classList.add('v-zh');
       /* menu et pied de page */
