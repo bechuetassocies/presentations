@@ -87,6 +87,7 @@
       else if (s && !/^\/en\//.test(path)) a.setAttribute('href', '/en/projects/' + s + '/');
     });
   }
+  var LS = document.createElement('style'); LS.textContent = '.b-lang{white-space:nowrap}.b-lang a{display:inline!important;padding-left:0!important;padding-right:0!important}.b-lang .b-zh-lang{margin-left:2px}'; document.head.appendChild(LS);
   function run() {
     if (isZH) {
       document.documentElement.lang = 'zh-Hans';
@@ -96,7 +97,9 @@
       var st = document.createElement('style');
       st.textContent = 'html[lang="zh-Hans"] body, html[lang="zh-Hans"] body *{font-family:Altform,"DM Sans","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif!important}' +
         'html[lang="zh-Hans"] body *{font-style:normal!important}' +
-        'html[lang="zh-Hans"] p{line-height:1.9}html[lang="zh-Hans"] h1,html[lang="zh-Hans"] h2,html[lang="zh-Hans"] h3{text-wrap:balance}';
+        'html[lang="zh-Hans"] p{line-height:1.9}html[lang="zh-Hans"] h1,html[lang="zh-Hans"] h2,html[lang="zh-Hans"] h3{text-wrap:balance;letter-spacing:.04em!important}' +
+        'html[lang="zh-Hans"] h1{font-size:clamp(34px,4.4vw,68px)!important;line-height:1.18!important;font-weight:700!important}' +
+        'html[lang="zh-Hans"] h2{line-height:1.3!important}';
       document.head.appendChild(st);
       tr(document.body); fixLinks(document.body);
       var obs = new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { tr(n); fixLinks(n); } else if (n.nodeType === 3 && n.parentNode) tr(n.parentNode); }); }); });
