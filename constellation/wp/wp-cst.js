@@ -29,7 +29,7 @@
       h = h.replace(/url\(fonts\/Altform-(Light|Regular|Bold)\.woff2\)/g, function (m, w) { return 'url(' + MED + 'Altform-' + w + '.woff2)'; })
         .replace('url(fonts/IBMPlexMono-Light.ttf) format("truetype")', function () { return 'url(' + MED + 'IBMPlexMono-Light.woff2) format("woff2")'; })
         .replace('src="symbole-blanc.png"', function () { return 'src="' + MED + 'symbole-blanc.png"'; })
-        .replace('<script src="d3.min.js"></script>', function () {
+        .replace('<script src="d3.min.js"><' + '/script>', function () {
           return '<script>window.CST_QS=' + JSON.stringify(qs) + ';window.CST_ASSETS=' + JSON.stringify(A) + ';<\/script><script>' + d3s.replace(/<\/script/gi, '<\\/script') + '<\/script>';
         });
       f.srcdoc = h;
