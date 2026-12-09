@@ -28,7 +28,7 @@
     var dl2 = document.createElement('dl'); dl2.className = 'id-facts fc-tab';
     rest.forEach(function (r) { dl2.appendChild(r); });
     det.appendChild(dl2);
-    dl.parentNode.insertBefore(det, dl.nextSibling);
+    dl.appendChild(det); /* dans le dl : suit le bloc si un autre script le déplace */
   }
   var st = document.createElement('style');
   st.textContent =
@@ -37,7 +37,7 @@
     'html body .project-fiche dl.fc-tab dt{font-size:9px!important;letter-spacing:.16em!important;text-transform:uppercase!important;font-weight:700!important;line-height:1.5!important;padding:2px 0 0!important;margin:0!important;border:0!important;color:#1B1B1B!important}' +
     'html body .project-fiche dl.fc-tab dd{font-size:13px!important;line-height:1.42!important;margin:0!important;padding:0!important;border:0!important;color:#1B1B1B!important}' +
     'html body .project-fiche .fc-e{display:block}html body .project-fiche .fc-e+.fc-e{margin-top:7px}html body .project-fiche .fc-e b{display:block;font-weight:700}html body .project-fiche .fc-e span{display:block}' +
-    'html body .project-fiche .fc-more{margin-top:18px;border-top:1px solid #1B1B1B;border-bottom:1px solid #1B1B1B}' +
+    'html body .project-fiche .fc-more{grid-column:1/-1;margin-top:4px;border-top:1px solid #1B1B1B;border-bottom:1px solid #1B1B1B}' +
     'html body .project-fiche .fc-more>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:#1B1B1B}' +
     'html body .project-fiche .fc-more>summary::-webkit-details-marker{display:none}html body .project-fiche .fc-more>summary i{font-style:normal;font-size:18px;font-weight:300;letter-spacing:0;transition:transform .2s}' +
     'html body .project-fiche .fc-more[open]>summary i{transform:rotate(45deg)}html body .project-fiche .fc-more>dl.fc-tab{border-top:0!important;padding:4px 0 18px!important}' +
