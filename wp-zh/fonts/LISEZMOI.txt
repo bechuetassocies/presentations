@@ -1,0 +1,3 @@
+Sous-ensembles (GB2312 niveau 1 + caractères des pages chinoises, 09/12/2026).
+Noto Sans SC et LXGW WenKai GB : licence SIL Open Font License 1.1.
+Régénérer avec pyftsubset --text-file=subset.txt quand de nouveaux textes chinois utilisent des caractères rares.
