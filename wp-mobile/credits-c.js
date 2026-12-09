@@ -11,11 +11,13 @@
   var rows = [].slice.call(dl.children).filter(function (r) { return r.querySelector('dt'); });
   rows.forEach(function (r) {
     var dd = r.querySelector('dd'); if (!dd) return;
+    if (/Distinction|Prix|Award|荣誉|奖/.test(r.querySelector('dt').textContent)) return;
     var parts = dd.innerHTML.split(/<br\s*\/?>/i);
-    if (!parts.some(function (p) { return p.indexOf(' — ') > 0; })) return;
+    var sep = function (p) { var i = p.indexOf(' — '); if (i > 0) return [i, 3]; i = p.indexOf('——'); return i > 0 ? [i, 2] : null; };
+    if (!parts.some(sep)) return;
     dd.innerHTML = parts.map(function (p) {
-      var i = p.indexOf(' — ');
-      return i > 0 ? '<span class="fc-e"><b>' + p.slice(0, i) + '</b><span>' + p.slice(i + 3) + '</span></span>' : '<span class="fc-e">' + p + '</span>';
+      var k = sep(p);
+      return k ? '<span class="fc-e"><b>' + p.slice(0, k[0]) + '</b><span>' + p.slice(k[0] + k[1]) + '</span></span>' : '<span class="fc-e">' + p + '</span>';
     }).join('');
   });
   var rest = rows.filter(function (r) { return !ESS.test(r.querySelector('dt').textContent.trim()); });
@@ -39,6 +41,7 @@
     'html body .project-fiche .fc-more>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:#1B1B1B}' +
     'html body .project-fiche .fc-more>summary::-webkit-details-marker{display:none}html body .project-fiche .fc-more>summary i{font-style:normal;font-size:18px;font-weight:300;letter-spacing:0;transition:transform .2s}' +
     'html body .project-fiche .fc-more[open]>summary i{transform:rotate(45deg)}html body .project-fiche .fc-more>dl.fc-tab{border-top:0!important;padding:4px 0 18px!important}' +
-    'html[lang="zh-Hans"] body .project-fiche dl.fc-tab dt,html[lang="zh-Hans"] body .project-fiche .fc-more>summary{letter-spacing:.08em!important}';
+    'html body .project-fiche dl.fc-tab{margin-bottom:0!important}' +
+    'html[lang="zh-Hans"] body .project-fiche dl.fc-tab dt{font-size:11px!important;letter-spacing:.06em!important}html[lang="zh-Hans"] body .project-fiche .fc-more>summary{font-size:12px!important;letter-spacing:.08em!important}';
   document.head.appendChild(st);
 })();
