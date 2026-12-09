@@ -157,12 +157,36 @@ html.emb #map{touch-action:pan-y}html.emb.act #map{touch-action:none}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const QS=new URLSearchParams(location.search);
-const LANG=QS.get('lang')==='en'?'en':'fr';
+const QS=new URLSearchParams(window.CST_QS!=null?window.CST_QS:location.search);
+const LANG=QS.get('lang')==='en'?'en':QS.get('lang')==='zh'?'zh':'fr';
+// fichiers : noms d'origine, ou adresses fournies par la page qui intègre (window.CST_ASSETS, version hébergée sur WordPress)
+const ASSET=f=>(window.CST_ASSETS||{})[f]||f;
+/* ---------- Textes de l'interface (fr / en / zh) ---------- */
+const I18N={
+ fr:{load:'Chargement de la carte…',ph:'Chercher un projet, une ville…',qa:'Chercher un projet',map:'Globe des projets : glisser pour tourner, molette ou pincement pour zoomer',go:'Aller à',play:'Faire défiler les années',yrA:"Afficher les projets à partir de l'année",yr:"Afficher les projets jusqu'à l'année",all:'tout',allY:'toutes les années',of:a=>'projets de '+a,ofTo:(a,b)=>'projets de '+a+' à '+b,since:a=>'projets depuis '+a,until:b=>'projets jusqu’en '+b,here:n=>n+' projets ici',many:'Plusieurs projets · cliquer pour zoomer',close:'Fermer la fiche',per:'Période',yr1:'Année',st:'Statut',ag:'Agence',prog:'Programme',same:(later)=>'Le même site, '+(later?'plus tard':'auparavant')+' : ',projs:'Projets',sev:'Plusieurs projets à cet endroit.',none:'Aucun projet trouvé',err:'La carte n’a pas pu se charger.',click:'Cliquer pour explorer',
+  views:['Monde','Europe','France','Paris','Chine','Russie','Afrique','Amériques'],STL:{'Livré':'Livré','Lauréat':'Lauréat','Concours':'Concours','Étude':'Étude','En cours':'En cours'},both:'Bechu & Associés et Volume ABC'},
+ en:{load:'Loading the map…',ph:'Search a project, a city…',qa:'Search a project',map:'Globe of projects: drag to rotate, scroll or pinch to zoom',go:'Go to',play:'Play through the years',yrA:'Show projects from the year',yr:'Show projects up to the year',all:'all',allY:'all years',of:a=>'projects of '+a,ofTo:(a,b)=>'projects from '+a+' to '+b,since:a=>'projects since '+a,until:b=>'projects until '+b,here:n=>n+' projects here',many:'Several projects · click to zoom',close:'Close',per:'Period',yr1:'Year',st:'Status',ag:'Agency',prog:'Programme',same:(later)=>'Same site, '+(later?'later':'earlier')+': ',projs:'Projects',sev:'Several projects at this location.',none:'No project found',err:'The map could not be loaded.',click:'Click to explore',
+  views:['World','Europe','France','Paris','China','Russia','Africa','Americas'],STL:{'Livré':'Completed','Lauréat':'Winner','Concours':'Competition','Étude':'Study','En cours':'In progress'},both:'Bechu & Associés and Volume ABC'},
+ zh:{load:'地图加载中……',ph:'搜索项目、城市……',qa:'搜索项目',map:'项目地球仪：拖动旋转，滚轮或双指缩放',go:'前往',play:'按年份播放',yrA:'显示自该年份起的项目',yr:'显示截至该年份的项目',all:'全部',allY:'全部年份',of:a=>a+' 年的项目',ofTo:(a,b)=>a+'–'+b+' 年的项目',since:a=>a+' 年以来的项目',until:b=>'截至 '+b+' 年的项目',here:n=>'此处共 '+n+' 个项目',many:'多个项目 · 点击放大',close:'关闭',per:'时期',yr1:'年份',st:'状态',ag:'事务所',prog:'功能',same:(later)=>'同一场地，'+(later?'后来':'此前')+'：',projs:'项目',sev:'此处有多个项目。',none:'未找到项目',err:'地图未能加载。',click:'点击探索',
+  views:['世界','欧洲','法国','巴黎','中国','俄罗斯','非洲','美洲'],STL:{'Livré':'已建成','Lauréat':'中标','Concours':'竞赛','Étude':'设计研究','En cours':'在建'},both:'贝叙联合设计与 Volume ABC'}
+};
+const L=I18N[LANG];
+// programmes (champ t)
+const PROG={en:{'Bureaux / Tertiaire':'Offices','Commerce / Retail':'Retail','Culture / Spectacle vivant':'Culture / Performing arts','Culturel / Spectacle':'Culture / Performing arts','Enseignement':'Education','Enseignement / Recherche':'Education / Research','Hotellerie / Restauration':'Hospitality / Restaurants','Hôtellerie / Restauration':'Hospitality / Restaurants','Industrie':'Industry','Industrie / Logistique':'Industry / Logistics','Logement':'Housing','Logement (villas)':'Housing (villas)',"Ouvrage d'art":'Civil engineering','Patrimoine / Monument historique':'Heritage / Historic monument','Programme mixte':'Mixed-use','Santé':'Healthcare','Sport / Loisirs':'Sport / Leisure','Tour / IGH':'Tower / High-rise','Urbanisme':'Urban planning','Urbanisme / Paysage':'Urban planning / Landscape','Équipement':'Public facility'},
+ zh:{'Bureaux / Tertiaire':'办公','Commerce / Retail':'商业 / 零售','Culture / Spectacle vivant':'文化 / 表演艺术','Culturel / Spectacle':'文化 / 演艺','Enseignement':'教育','Enseignement / Recherche':'教育 / 科研','Hotellerie / Restauration':'酒店 / 餐饮','Hôtellerie / Restauration':'酒店 / 餐饮','Industrie':'工业','Industrie / Logistique':'工业 / 物流','Logement':'住宅','Logement (villas)':'住宅（别墅）',"Ouvrage d'art":'土木工程','Patrimoine / Monument historique':'遗产 / 历史古迹','Programme mixte':'混合功能','Santé':'医疗','Sport / Loisirs':'体育 / 休闲','Tour / IGH':'塔楼 / 高层建筑','Urbanisme':'城市规划','Urbanisme / Paysage':'城市规划 / 景观','Équipement':'公共设施'}};
+const progL=t=>(PROG[LANG]&&PROG[LANG][t])||t;
+const CTRY={Russie:'俄罗斯',Chine:'中国','Brésil':'巴西',Inde:'印度','Algérie':'阿尔及利亚','Arabie saoudite':'沙特阿拉伯',Mongolie:'蒙古国',Niger:'尼日尔',Mauritanie:'毛里塔尼亚',Venezuela:'委内瑞拉',Turquie:'土耳其',France:'法国',Maroc:'摩洛哥',Espagne:'西班牙',Irak:'伊拉克','Viêt Nam':'越南',"Côte d'Ivoire":'科特迪瓦',Pologne:'波兰',Italie:'意大利','Guinée':'几内亚',Ghana:'加纳','Sénégal':'塞内加尔','Grèce':'希腊','Émirats arabes unis':'阿联酋','Géorgie':'格鲁吉亚',Liban:'黎巴嫩'};
+if(LANG==='zh'){document.documentElement.lang='zh-Hans';const st=document.createElement('style');const nf=ASSET('noto');
+  st.textContent=(nf!=='noto'?'@font-face{font-family:"Noto Sans SC";src:url('+nf+') format("woff2");font-weight:100 900}':'')+'html,body,button,input{font-family:Altform,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}.brand h1{letter-spacing:.62em}';document.head.appendChild(st);}
+if(LANG!=='fr'){document.documentElement.lang=LANG==='zh'?'zh-Hans':'en';}
+(()=>{const set=(id,k,v)=>{const e=document.getElementById(id);if(e)e.setAttribute(k,v);};
+  document.getElementById('load').textContent=L.load;set('q','placeholder',L.ph);set('q','aria-label',L.qa);set('map','aria-label',L.map);set('views','aria-label',L.go);
+  set('play','aria-label',L.play);set('yrA','aria-label',L.yrA);set('yr','aria-label',L.yr);set('close','aria-label',L.close);
+  document.getElementById('yrB').textContent=L.all;document.getElementById('yrS').textContent=L.allY;})();
 // adresse du site : paramètre ?site=, sinon le site qui intègre la constellation, sinon le staging
 const SITE=(()=>{const q=QS.get('site');if(q)return q.replace(/\/$/,'');try{if(document.referrer){const o=new URL(document.referrer).origin;if(/bechu|volumeabc|instawp/.test(new URL(document.referrer).hostname))return o;}}catch(e){}return 'https://bechubacasable.instawp.site';})();
-const webURL=p=>SITE+(LANG==='en'?'/en/projects/':'/projets/')+p.w+'/';
-const T=LANG==='en'?{see:'See the project page',page:'page',n:()=>'Show the projects with a page on the site'}:{see:'Voir la page du projet',page:'page',n:()=>'Montrer les projets qui ont une page sur le site'};
+const webURL=p=>SITE+(LANG==='en'?'/en/projects/':LANG==='zh'?'/zh/projects/':'/projets/')+p.w+'/';
+const T=LANG==='en'?{see:'See the project page',page:'page',n:()=>'Show the projects with a page on the site'}:LANG==='zh'?{see:'查看项目页面',page:'项目页',n:()=>'显示在网站上有项目页的项目'}:{see:'Voir la page du projet',page:'page',n:()=>'Montrer les projets qui ont une page sur le site'};
 const RAD=Math.PI/180, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv=$('map'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,K0=1;
@@ -179,7 +203,7 @@ const stKey=s=>/livr/i.test(s)?'livre':/cours/i.test(s)?'cours':/concours/i.test
 const VIEWS=[['Monde',[20,25],1],['Europe',[8,48],3.2],['France',[2.4,46.6],7],['Paris',[2.33,48.866],720],['Chine',[112,33],3],['Russie',[46,54],3.6],['Afrique',[0,20],2.2],['Amériques',[-58,6],1.7]];
 function chips(el,list,key){el.innerHTML=list.map(([v,l])=>`<button class="chip" type="button" data-v="${esc(v)}" aria-pressed="${S[key]===v}">${esc(l)}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;chips(el,list,key);refresh();};}
-$('views').innerHTML=VIEWS.map(([l],i)=>`<button class="chip" type="button" data-i="${i}">${l}</button>`).join('');
+$('views').innerHTML=VIEWS.map(([l],i)=>`<button class="chip" type="button" data-i="${i}">${L.views[i]||l}</button>`).join('');
 $('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=VIEWS[+b.dataset.i];fly(v[1],v[2]);};
 
 
@@ -201,8 +225,8 @@ function hist(){
 function setRange(a,b){
   S.ya=a<=Y0?null:a;S.year=b>=Y1?null:b;
   const A=S.ya,B=S.year;
-  $('yrB').textContent=A==null&&B==null?'tout':A!=null&&B!=null?(A===B?A:A+'–'+String(B).slice(-2)):A!=null?A:B;
-  $('yrS').textContent=A==null&&B==null?'toutes les années':A!=null&&B!=null?(A===B?'projets de '+A:'projets de '+A+' à '+B):A!=null?'projets depuis '+A:'projets jusqu’en '+B;
+  $('yrB').textContent=A==null&&B==null?L.all:A!=null&&B!=null?(A===B?A:A+'–'+String(B).slice(-2)):A!=null?A:B;
+  $('yrS').textContent=A==null&&B==null?L.allY:A!=null&&B!=null?(A===B?L.of(A):L.ofTo(A,B)):A!=null?L.since(A):L.until(B);
   refresh();
 }
 function setYear(v){setRange(+$('yrA').value,v);}
@@ -293,7 +317,7 @@ function labels(){
     const edge=Math.max(0,Math.min(1,(lim-d)/.25));
     out.push({k:kind+txt,t:txt,x:xy[0],y:xy[1],w,sz,ls,e:edge});};
   if(S.cl&&S.z>=1.9&&S.z<40){const cap=S.z<2.6?12:S.z<4?18:26;
-    for(const [t,ll] of S.cl){if(out.length>=cap)break;put(t.toUpperCase(),ll,6.5,2.2,'c',1.15);}}
+    for(const [t,ll] of S.cl){if(out.length>=cap)break;put(LANG==='zh'?(CTRY[t]||t):t.toUpperCase(),ll,LANG==='zh'?8:6.5,LANG==='zh'?3:2.2,'c',1.15);}}
   const near=(ll,km)=>{const k=Math.cos(ll[1]*Math.PI/180);for(const p of S.vis||[]){const dx=(p.lo-ll[0])*111*k,dy=(p.la-ll[1])*111;if(dx*dx+dy*dy<km*km)return true;}return false;};
   if(S.idf&&inEU()){
     if(S.z>110)S.idf.arrLab.forEach(([t,ll])=>near(ll,1.1)&&put((parseInt(t)<10?'0':'')+parseInt(t),ll,7,1,'a',1.5));
@@ -384,7 +408,7 @@ function zoomAt(f,mx,my){
 }
 // intégration dans le site (iframe) : la molette fait défiler la page tant qu'on n'a pas cliqué sur le globe
 const EMB=(()=>{try{return window.self!==window.top||/[?&]embed/.test(location.search);}catch(e){return true;}})();let act=false,hT;
-if(EMB){document.documentElement.classList.add('emb');const h=document.createElement('div');h.id='ehint';h.textContent='Cliquer pour explorer';document.body.appendChild(h);
+if(EMB){document.documentElement.classList.add('emb');const h=document.createElement('div');h.id='ehint';h.textContent=L.click;document.body.appendChild(h);
   cv.addEventListener('pointerdown',()=>{act=true;document.documentElement.classList.add('act');$('ehint').classList.remove('on');});
   document.addEventListener('mouseleave',()=>{act=false;document.documentElement.classList.remove('act');});}
 function hint(){const h=$('ehint');h.classList.add('on');clearTimeout(hT);hT=setTimeout(()=>h.classList.remove('on'),1400);}
@@ -408,7 +432,7 @@ const spreadOf=ms=>d3.max(ms,a=>d3.max(ms,b=>d3.geoDistance([a.lo,a.la],[b.lo,b.
 const asList=ms=>ms.length<=6||spreadOf(ms)<3e-4||S.z>=8000;
 function hoverAt(x,y){const g=near(x,y),tip=$('tip');
   if(g.length){const ms=g.map(d=>d.p);tip.style.display='block';tip.style.left=x+'px';tip.style.top=y+'px';
-    tip.textContent=ms.length===1?ms[0].n+(ms[0].w?'  →':''):(asList(ms)?ms.length+' projets ici':'Plusieurs projets · cliquer pour zoomer');cv.style.cursor='pointer';}
+    tip.textContent=ms.length===1?ms[0].n+(ms[0].w?'  →':''):(asList(ms)?L.here(ms.length):L.many);cv.style.cursor='pointer';}
   else{tip.style.display='none';cv.style.cursor='';}
   S.hover=g.length===1?g[0].p:null;}
 function clickAt(x,y){const g=near(x,y);if(!g.length)return;
@@ -422,26 +446,26 @@ function clickAt(x,y){const g=near(x,y);if(!g.length)return;
 /* ---------- Fiche ---------- */
 const PREC={adresse:'',quartier:'Position approchée (quartier).',ville:'Position approchée (ville).',nom:'Position déduite du nom du projet, à confirmer.',region:'Position approchée (région).',pays:'Position approchée (pays).'};
 const SRCL={BK:'book de l\u2019agence 2005, catalogue raisonné',AR:'Architêtes (2010), listing des opérations, signalé « à contrôler »',LN:'Livre noir, liste chronologique des réalisations',LB:'Livre noir, pages projets'};
-const agL=a=>a==='Les deux'?'Bechu & Associés et Volume ABC':a==='Bechu'?'Bechu & Associés':a;
+const agL=a=>a==='Les deux'?L.both:a==='Bechu'?(LANG==='zh'?'贝叙联合设计':'Bechu & Associés'):a;
 const STL=s=>/livr/i.test(s)?'Livré':/lauréat/i.test(s)?'Lauréat':/concours/i.test(s)?'Concours':/étude|projet/i.test(s)?'Étude':/en cours/i.test(s)?'En cours':'';
 function openP(p,noFly){S.sel=p;
   const yr=p.y0&&p.y0!==p.y?`${p.y0}–${p.y}`:(p.y??'');
   let st=STL(p.s);if(st==='En cours'&&p.y&&p.y<2015)st='';
-  const facts=[[p.y0&&p.y0!==p.y?'Période':'Année',yr],['Statut',st],['Agence',agL(p.a)],['Programme',p.t&&p.t!=='À qualifier'?p.t:'']].filter(f=>f[1]);
+  const facts=[[p.y0&&p.y0!==p.y?L.per:L.yr1,yr],[L.st,st?(L.STL[st]||st):''],[L.ag,agL(p.a)],[L.prog,p.t&&p.t!=='À qualifier'?progL(p.t):'']].filter(f=>f[1]);
   $('cardIn').innerHTML=`<h2>${esc(p.n)}</h2><p class="lieu">${esc(p.l||'')}</p>
   <dl class="facts">${facts.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
   ${p.p?`<p class="phrase">${esc(p.p)}</p>`:''}
   ${p.w?`<a class="wlk" href="${esc(webURL(p))}" target="_top">${T.see}<em aria-hidden="true">→</em></a>`:''}`;
-  const o=p.lk&&S.data.find(q=>q.n===p.lk);
+  const o=p.lk&&S.data.find(q=>(q.n0||q.n)===p.lk);
   if(o){const b=document.createElement('button');b.type='button';b.className='lk';
-    b.innerHTML=`Le même site, ${o.y>p.y?'plus tard':'auparavant'} : <b>${esc(o.n)}</b> · ${o.y0&&o.y0!==o.y?o.y0+'–'+o.y:o.y}`;
+    b.innerHTML=`${esc(L.same(o.y>p.y))}<b>${esc(o.n)}</b> · ${o.y0&&o.y0!==o.y?o.y0+'–'+o.y:o.y}`;
     b.onclick=()=>{openP(o,true);draw();};$('cardIn').appendChild(b);}
   $('card').classList.add('open');document.body.classList.add('carded');resize();
   if(!noFly){const c=[-S.rot[0],-S.rot[1]];if(d3.geoDistance(c,[p.lo,p.la])>.3/S.z){const fr=p.lo>-5&&p.lo<10&&p.la>41&&p.la<51.5;fly([p.lo,p.la],Math.max(S.z,p.q==='adresse'?2400:p.q==='quartier'?(fr?500:60):p.q==='ville'?(fr?150:30):12),1300);}else draw();}
 }
 function openList(ms){S.sel=null;
   ms=[...ms].sort((a,b)=>(!!b.w-!!a.w)||(b.star||0)-(a.star||0)||(b.y||0)-(a.y||0));
-  $('cardIn').innerHTML=`<h2>${esc(ms[0].l||'Projets')}</h2><p class="lieu">Plusieurs projets à cet endroit.</p>
+  $('cardIn').innerHTML=`<h2>${esc(ms[0].l||L.projs)}</h2><p class="lieu">${esc(L.sev)}</p>
   <ul class="list">${ms.map((p,i)=>`<li><button type="button" data-i="${i}"><b>${esc(p.n)}${p.w?`<i>${T.page}</i>`:''}</b><span>${p.y??''}</span></button></li>`).join('')}</ul>`;
   $('cardIn').querySelector('.list').onclick=e=>{const b=e.target.closest('button');if(b)openP(ms[+b.dataset.i],true),draw();};
   $('card').classList.add('open');document.body.classList.add('carded');resize();
@@ -454,8 +478,8 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 let sIdx=-1,sRes=[];
 $('q').addEventListener('input',()=>{const q=norm($('q').value).trim();
   if(q.length<2){$('sugg').hidden=true;return;}
-  const ws=q.split(/\s+/);sRes=S.data.filter(p=>{const h=norm(p.n+' '+p.l);return ws.every(w=>h.includes(w));}).sort((a,b)=>!!b.w-!!a.w).slice(0,7);sIdx=-1;
-  $('sugg').innerHTML=sRes.length?sRes.map((p,i)=>`<li><button type="button" data-i="${i}">${esc(p.n)}<small>${esc(p.l)}${p.y?' · '+p.y:''}${p.w?`<i>· ${T.page}</i>`:''}</small></button></li>`).join(''):'<li><button type="button" disabled>Aucun projet trouvé</button></li>';
+  const ws=q.split(/\s+/);sRes=S.data.filter(p=>{const h=norm(p.n+' '+p.l+' '+(p.n0||'')+' '+(p.l0||''));return ws.every(w=>h.includes(w));}).sort((a,b)=>!!b.w-!!a.w).slice(0,7);sIdx=-1;
+  $('sugg').innerHTML=sRes.length?sRes.map((p,i)=>`<li><button type="button" data-i="${i}">${esc(p.n)}<small>${esc(p.l)}${p.y?' · '+p.y:''}${p.w?`<i>· ${T.page}</i>`:''}</small></button></li>`).join(''):`<li><button type="button" disabled>${esc(L.none)}</button></li>`;
   $('sugg').hidden=false;});
 $('q').addEventListener('keydown',e=>{const bs=[...$('sugg').querySelectorAll('button[data-i]')];if(!bs.length)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sIdx=(sIdx+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('on',i===sIdx));}
@@ -470,7 +494,9 @@ let intro=true;function stopIntro(){intro=false;}
 async function getJ(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json();}
 (async()=>{
   try{
-    const [data,arch,land,borders]=await Promise.all([getJ('data.json?v=20261209'),getJ('archives.json'),getJ('world-land.json'),getJ('world-borders.json')]);
+    const [data,arch,land,borders]=await Promise.all([getJ(ASSET('data.json')==='data.json'?'data.json?v=20261209':ASSET('data.json')),getJ(ASSET('archives.json')),getJ(ASSET('world-land.json')),getJ(ASSET('world-borders.json'))]);
+    if(LANG==='zh'){try{const [dz,az]=await Promise.all([getJ(ASSET('data-zh.json')),getJ(ASSET('archives-zh.json'))]);
+      const ov=(arr,zz)=>arr.forEach((p,i)=>{const z=zz[i];if(!z)return;p.n0=p.n;p.l0=p.l;if(z.n)p.n=z.n;if(z.l)p.l=z.l;if(z.p)p.p=z.p;});ov(data,dz);ov(arch,az);}catch(e){}}
     S.data=data.concat(arch);S.data.forEach(p=>{p.f=.6+Math.random()*.9;p.ph=Math.random()*6.3;});S.land=land;S.borders=borders;
     const ys=S.data.map(p=>p.y).filter(Boolean);Y0=Math.floor(Math.min(...ys)/10)*10;Y1=Math.max(...ys,new Date().getFullYear())+1;
     $('yr').min=Y0;$('yr').max=Y1;$('yr').value=Y1;$('yrA').min=Y0;$('yrA').max=Y1;$('yrA').value=Y0;$('y0').textContent=Y0;$('y1').textContent=Y1-1;
@@ -480,11 +506,11 @@ async function getJ(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return
      b.onchange=()=>{S.mark=b.checked;draw();};}
     resize();refresh();
     if(!reduce)fly([42,36],1.15,2600);else{S.rot=[-42,-36];S.z=1.25;draw();}
-    getJ('land-eu10.json').then(g=>{S.eu=g;draw();}).catch(()=>{});
-    getJ('deps.json').then(g=>{S.deps=g;draw();}).catch(()=>{});
-    getJ('idf.json').then(g=>{S.idf=g;draw();}).catch(()=>{});
-    getJ('countries-lab.json').then(g=>{S.cl=g;draw();}).catch(()=>{});
-  }catch(err){$('load').textContent='La carte n’a pas pu se charger.';}
+    getJ(ASSET('land-eu10.json')).then(g=>{S.eu=g;draw();}).catch(()=>{});
+    getJ(ASSET('deps.json')).then(g=>{S.deps=g;draw();}).catch(()=>{});
+    getJ(ASSET('idf.json')).then(g=>{S.idf=g;draw();}).catch(()=>{});
+    getJ(ASSET('countries-lab.json')).then(g=>{S.cl=g;draw();}).catch(()=>{});
+  }catch(err){$('load').textContent=L.err;}
 })();
 }
 </script>
