@@ -94,7 +94,7 @@
   }
   function fixLinks(root) {
     root.querySelectorAll('a[href]').forEach(function (a) {
-      if (a.closest('.b-zh-lang')) return;
+      if (a.closest('.b-lang, .b-zh-lang') || a.hasAttribute('hreflang')) return;
       var h = a.getAttribute('href'), m = h.match(/^(https?:\/\/[^\/]+)?(\/[^?#]*)([?#].*)?$/);
       if (!m || (m[1] && m[1].indexOf(location.host) < 0)) return;
       var path = m[2], z = toZH(path), s = slugOf(path);
