@@ -7,7 +7,7 @@
     'Projets': '项目', 'Atelier': '工坊', 'Le studio': '工作室', 'Regards': '观点', 'Contact': '联系',
     'Explorer': '浏览', 'Mentions légales': '法律声明', 'Suivre': '关注',
     'Architecture d’intérieur & design, depuis 35 ans.': '室内建筑与设计，35 年匠心。',
-    'Agence-sœur de': '姊妹事务所：'
+    'Agence-sœur de': '姊妹事务所：', 'Bechu & Associés': '贝叙联合设计（Bechu & Associés）'
   };
   var p = location.pathname;
   var isZH = /^\/zh(\/|$)/.test(p), isEN = /^\/en(\/|$)/.test(p);

@@ -52,7 +52,7 @@
     'Cité internationale de la gastronomie et du vin': '国际美食与葡萄酒城', 'Campus de l’ISM Dakar': '达喀尔 ISM 大学校园',
     'Usine OPmobility': 'OPmobility 工厂', 'CELAP – China Executive Leadership Academy Pudong': '中国浦东干部学院（CELAP）',
     'Gare Lisch': '利什火车站', 'Hôtel-Dieu de Marseille': '马赛主宫医院', 'Skolkovo Innovation Center – District 11': '斯科尔科沃创新中心 · 第 11 区',
-    'Les Halles de Montrouge': '蒙鲁日市场', 'Château de Berchères': '贝尔谢尔城堡', 'Château de Chengdu': '成都城堡', 'Tour D2': 'D2 大厦',
+    'Les Halles de Montrouge': '蒙鲁日市场', 'Château de Berchères': '贝尔谢尔城堡', 'Château de Chengdu': '成都城堡', 'Hunnu City': 'Hunnu新城', 'Tour D2': 'D2 大厦',
     'Écoquartier du Heyritz': '埃里茨生态街区', '11-23 rue d’Alsace': '阿尔萨斯街 11-23 号', 'Domaine des Pins': '松林庄园',
     'Cirque d’Hiver': '冬季马戏团剧场', 'Résidences Miramar': 'Miramar 公寓', 'Hotel Miramar la Cigale': 'Miramar La Cigale 酒店',
     'École Sainte-Marie de Neuilly': '讷伊圣玛丽学校', 'Quartier Saint-Lazare': '圣拉扎尔街区', 'Ville d’Avray': '阿夫赖城',
