@@ -2,7 +2,10 @@
    Pages chinoises sous /zh/ (fiches : /zh/projects/<même identifiant>/).
    ZH = pages chinoises qui existent : ajouter chaque nouvelle page ici. */
 (function () {
-  var ZH = ['/zh/', '/zh/projects/', '/zh/studio/', '/zh/contact/'].concat(['chateau-de-chengdu', '500-villas-hangzhou', 'ducasse-baccarat', 'boutique-chateau-de-versailles', 'ducasse-sur-seine', 'cafe-richelieu-louvre', 'olympia-backstages', 'inspire'].map(function (s) { return '/zh/projects/' + s + '/'; }));
+  var ZHPROJ = ['inspire', 'olympia-backstages', 'cafe-richelieu-louvre', 'ducasse-sur-seine', 'boutique-chateau-de-versailles', 'ducasse-baccarat', '500-villas-hangzhou', 'chateau-de-chengdu', 'villa-privee-en-crete', 'appartement-prive-neuilly', '2-rue-lamennais', 'residence-etudiante-ivry-gagarine', 'appartement-prive-paris-4', 'appartement-art-deco', 'ducasse-baccarat-bar-midi-minuit', 'le-restaurant-le-jardin-ducasse-baccarat', 'mondo', 'food-court-de-mondo', 'appartement-prive-paris-16', 'la-mondiale', 'galaxie-vendome', 'vendome-cambon-capucines', 'hotel-genovese', '11-23-rue-dalsace', '100-champs-elysees', 'chateaudun-taitbout', 'godot-de-mauroy', 'ordre-des-architectes', 'spallis', 'scribe-opera', 'scribe-mathurins', 'villa-privee-paros', 'cite-bergere', 'sereinis', 'lisbonne-murillo', 'bureaux-ileo', '134-haussmann', 'kendal-rivoli', 'olivier-de-serres', 'intown', 'bureaux-de-direction', 'hotel-marriott-le-bourget', 'tour-d2', 'domaine-les-pins', 'akrame', 'anjou', 'tilsitt', 'le-ruban-bleu', 'theatre-de-puteaux', 'le-grand-cafe-dorleans', 'lolympia', 'parcours-marin-miramar-la-cigale', 'le-cafe-jacques', 'elis-b-puteaux', 'residence-prieure', 'econocom-showroom', 'le-new-corner', 'hotel-nicolai', 'bureau-rue-de-penthievre', 'ecole-culinaire-royal-mansour', 'sceaux', 'appartement-prive-faubourg', 'oberkampf-amelot', 'food-court-dequilis', 'les-3-baudets', '7-iena', 'one', '123-grenelle', 'csu-de-puteaux', 'the-place', 'ecole-jacotot', 'l-imagigraphe', 'ecole-jean-de-la-fontaine', 'ludotheque', 'equilis', 'soju-bar', 'boutique-escada', 'winesitting', 'ducasse-in-alula', 'pavillon-dauphine', 'hotel-miramar-la-cigale', 'pavillon-gabriel', 'riviera-marriott-la-porte-de-monaco', 'hotel-particulier-paris-16', 'appartement-prive-paris-7', 'appartement-prive-paris', 'hotel-christopher', 'food-court-one', 'la-petite-venise', 'appartements-a-arzon', 'upside', 'ville-d-avray', 'lorenz-baumer', 'renaudes', 'les-ombres', '7-vendome', 'centre-international-de-conferences'];
+  /* ZHREG = articles Regards traduits (les 10 plus récents) */
+  var ZHREG = ['ducasse-baccarat-dans-le-figaro', 'equilis-dans-batinfo', 'equilis-dans-office-et-culture', 'ducasse-baccarat-dans-muuuz', 'premier-prix-du-prix-de-versailles', 'le-jardin-ducasse-baccarat-a-paris', 'ducasse-baccarat-dans-elle-decor', 'ducasse-baccarat-dans-le-point', 'sinspirer-du-monde-du-vivant-le-monde-du-biomimetisme', 'zoom-sur-le-projet-a-ville-davray'];
+  var ZH = ['/zh/', '/zh/projects/', '/zh/studio/', '/zh/contact/', '/zh/regards/'].concat(ZHPROJ.map(function (s) { return '/zh/projects/' + s + '/'; })).concat(ZHREG.map(function (s) { return '/zh/regards/' + s + '/'; }));
   var TXT = {
     'Projets': '项目', 'Atelier': '工坊', 'Le studio': '工作室', 'Regards': '观点', 'Contact': '联系',
     'Explorer': '浏览', 'Mentions légales': '法律声明', 'Suivre': '关注',
@@ -18,6 +21,8 @@
     if (/^\/(?:en\/)?(?:projets|projects)\/?$/.test(path)) return '/zh/projects/';
     if (/^\/(?:le-studio|en\/studio)\/?$/.test(path)) return '/zh/studio/';
     if (/^\/(?:en\/)?contact\/?$/.test(path)) return '/zh/contact/';
+    if (/^\/(?:en\/)?regards\/?$/.test(path)) return '/zh/regards/';
+    if ((m = path.match(/^\/(?:en\/regards\/)?([^\/]+)\/?$/)) && ZHREG.indexOf(m[1]) >= 0) return '/zh/regards/' + m[1] + '/';
     return null;
   }
   function fromZH(path, lang) {
@@ -27,6 +32,8 @@
     if (/^\/zh\/projects\/?$/.test(path)) return en ? '/en/projects/' : '/projets/';
     if (/^\/zh\/studio\/?$/.test(path)) return en ? '/en/studio/' : '/le-studio/';
     if (/^\/zh\/contact\/?$/.test(path)) return en ? '/en/contact/' : '/contact/';
+    if ((m = path.match(/^\/zh\/regards\/([^\/]+)\/?$/))) return (en ? '/en/regards/' : '/') + m[1] + '/';
+    if (/^\/zh\/regards\/?$/.test(path)) return en ? '/en/regards/' : '/regards/';
     return en ? '/en/' : '/';
   }
   function has(path) { return ZH.indexOf(path) >= 0; }
