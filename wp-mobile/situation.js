@@ -11,10 +11,14 @@
   var img = document.createElement('img');
   img.className = 'sit-map'; img.alt = ''; img.width = 88; img.height = 88; img.decoding = 'async';
   img.src = '/wp-content/uploads/2026/12/situation-' + m[1] + '.png';
+  var cs = getComputedStyle(place);
+  /* le filet et l'espace au-dessus du lieu passent au-dessus de la ligne vignette + lieu */
+  row.style.marginTop = cs.marginTop; row.style.paddingTop = cs.paddingTop; row.style.borderTop = cs.borderTopWidth + ' ' + cs.borderTopStyle + ' ' + cs.borderTopColor;
+  row.style.marginBottom = cs.marginBottom;
   place.parentNode.insertBefore(row, place); row.appendChild(img); row.appendChild(place);
   var st = document.createElement('style');
   st.textContent = 'html body .project-fiche .sit-row{display:flex;align-items:flex-end;gap:16px}' +
     'html body .project-fiche .sit-row .sit-map{flex:none;width:88px!important;height:88px!important;border:1px solid #1B1B1B;background:#fff;display:block;margin:0;max-width:none}' +
-    'html body .project-fiche .sit-row .id-place{margin-bottom:0!important}';
+    'html body .project-fiche .sit-row .id-place{margin:0!important;padding-top:0!important;border-top:0!important}';
   document.head.appendChild(st);
 })();
