@@ -3,7 +3,7 @@
    ZHF = fiches projets traduites : ajouter chaque nouvelle fiche ici.
    Dans la grille chinoise, une fiche non traduite renvoie vers sa version anglaise. */
 (function () {
-  var ZHF = ['celap-university'];
+  var ZHF = ['celap-university', 'amenagement-urbain-de-pingyao', 'paris-impression', 'chateau-de-chengdu', 'inspire'];
   var ZHP = ['/zh/', '/zh/projects/', '/zh/agency/', '/zh/contact/'];
   var p = location.pathname;
   var isZH = /^\/zh(\/|$)/.test(p), isEN = /^\/en(\/|$)/.test(p);
