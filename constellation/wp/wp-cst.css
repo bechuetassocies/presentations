@@ -3,9 +3,12 @@
 
 /* Chiffres 1 500 / 400 / 4 retirés (chiffres contradictoires ailleurs) */
 .bechu-page-intro .bechu-stats{display:none!important}
-/* Phrase de l'en-tête recomposée (version A validée le 09/12) : le texte est posé par le script */
+/* Phrase de l'en-tête retirée (09/12) : le sélecteur Grille / Constellation prend sa place */
 .bechu-page-intro .bechu-meta>p{display:none}
-.bpj-intro .l1{font:italic 400 21px/1.55 Altform,"DM Sans",sans-serif;letter-spacing:-.105px;color:#1B1B1B;margin:0;max-width:540px}
+.bechu-page-intro .bp-meta{display:flex;justify-content:flex-end;align-items:center}
+.bp-meta .bp-tools{margin:0}
+.bp-meta .bp-view button{padding:15px 24px;font-size:11px;letter-spacing:2.6px}
+.bp-meta .bp-view i{width:11px;height:11px}
 
 /* Sélecteur Grille / Constellation, dans la ligne « 78 projets affichés » */
 #bechu-context-right{display:none!important}
@@ -32,7 +35,7 @@ body.bp-cst .bp-fs{display:inline-block}
 .bp-band:fullscreen{margin:0}
 
 @media (max-width:700px){
-  .bpj-intro .l1{font-size:18px}
+  .bechu-page-intro .bp-meta{justify-content:flex-start}.bp-meta .bp-view button{padding:12px 16px}
   .bp-tools{gap:14px}.bp-view button{padding:10px 11px}.bp-fs{display:none!important}
   body.bp-cst .bp-cst-lab{display:none}
 }

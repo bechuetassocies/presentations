@@ -2,13 +2,7 @@
    Le globe est servi par GitHub Pages (bechuetassocies/presentations/constellation) et chargé seulement au premier clic.
    Lien direct vers le globe : /projets/#constellation (ou /en/projects/#constellation). */
 (function () {
-  var en0 = /^\/en\//.test(location.pathname);
   var meta = document.querySelector('.bechu-page-intro .bechu-meta');
-  if (meta && !meta.querySelector('.bpj-intro')) {
-    meta.insertAdjacentHTML('beforeend', en0
-      ? '<div class="bpj-intro"><p class="l1">Urban planning, housing, offices, public facilities, historic monuments: cross-disciplinary expertise serving every project.</p></div>'
-      : '<div class="bpj-intro"><p class="l1">Urbanisme, logement, tertiaire, équipement, monuments historiques : une expertise transversale au service de chaque projet.</p></div>');
-  }
   var rc = document.querySelector('.bechu-results-count');
   var grid = document.getElementById('bechu-grid');
   if (!rc || !grid || document.querySelector('.bp-tools')) return;
@@ -33,7 +27,17 @@
     '<button type="button" data-v="grille" aria-pressed="true">' + T.g + '</button>' +
     '<button type="button" data-v="constellation" aria-pressed="false"><i aria-hidden="true"></i>' + T.c + '</button>' +
     '</span>';
-  rc.appendChild(box);
+  // Sélecteur placé dans l'en-tête, à côté du titre « Projets » (validé le 09/12), aligné à droite sur la grille
+  if (meta) { meta.classList.add('bp-meta'); meta.appendChild(box); } else rc.appendChild(box);
+  function align() {
+    if (!meta) return;
+    box.style.marginRight = '0px';
+    if (window.innerWidth <= 700) return;
+    var r = rc.getBoundingClientRect(), cs = getComputedStyle(rc);
+    var right = r.right - (parseFloat(cs.paddingRight) || 0);
+    box.style.marginRight = -(right - box.getBoundingClientRect().right) + 'px';
+  }
+  align();
 
   var band = null, frame = null;
   function adm() { var a = document.getElementById('wpadminbar'); return a ? a.offsetHeight : 0; }
@@ -89,7 +93,7 @@
     }
     show(b.getAttribute('data-v'), true);
   });
-  window.addEventListener('resize', function () { size(); sendPad(); });
+  window.addEventListener('resize', function () { align(); size(); sendPad(); });
   window.addEventListener('hashchange', function () { show(location.hash === '#constellation' ? 'constellation' : 'grille', true); });
   if (location.hash === '#constellation') show('constellation', true);
 })();
