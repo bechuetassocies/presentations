@@ -11,6 +11,7 @@
     ? { g: 'Grid', c: 'Constellation', fs: 'Full screen', lab: "The agency's projects, in France and worldwide", tt: 'Constellation of projects', grp: 'Display' }
     : { g: 'Grille', c: 'Constellation', fs: 'Plein écran', lab: "Les projets de l'agence, en France et dans le monde", tt: 'Constellation des projets', grp: 'Affichage' };
   var SRC = 'https://bechuetassocies.github.io/presentations/constellation/';
+  var VER = '20261209'; // à changer à chaque mise à jour du globe sur GitHub (évite le cache)
 
   var lab = document.createElement('span');
   lab.className = 'bp-cst-lab';
@@ -49,7 +50,7 @@
     frame = document.createElement('iframe');
     frame.title = T.tt;
     frame.setAttribute('allow', 'fullscreen');
-    frame.src = SRC + '?embed&site=' + encodeURIComponent(location.origin) + (en ? '&lang=en' : '');
+    frame.src = SRC + '?v=' + VER + '&embed&site=' + encodeURIComponent(location.origin) + (en ? '&lang=en' : '');
     frame.addEventListener('load', function () { sendPad(); setTimeout(sendPad, 600); setTimeout(sendPad, 2000); });
     band.appendChild(frame);
     grid.parentNode.insertBefore(band, grid);
