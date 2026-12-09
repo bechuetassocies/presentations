@@ -20,7 +20,7 @@
   var box = document.createElement('span');
   box.className = 'bp-tools';
   box.innerHTML =
-    '<button type="button" class="bp-fs">' + T.fs + ' ↗</button>' +
+    '<button type="button" class="bp-fs">' + T.fs + '</button>' +
     '<span class="bp-view" role="group" aria-label="' + T.grp + '">' +
     '<button type="button" data-v="grille" aria-pressed="true">' + T.g + '</button>' +
     '<button type="button" data-v="constellation" aria-pressed="false"><i aria-hidden="true"></i>' + T.c + '</button>' +

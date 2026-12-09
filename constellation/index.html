@@ -470,7 +470,7 @@ let intro=true;function stopIntro(){intro=false;}
 async function getJ(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json();}
 (async()=>{
   try{
-    const [data,arch,land,borders]=await Promise.all([getJ('data.json'),getJ('archives.json'),getJ('world-land.json'),getJ('world-borders.json')]);
+    const [data,arch,land,borders]=await Promise.all([getJ('data.json?v=20261209'),getJ('archives.json'),getJ('world-land.json'),getJ('world-borders.json')]);
     S.data=data.concat(arch);S.data.forEach(p=>{p.f=.6+Math.random()*.9;p.ph=Math.random()*6.3;});S.land=land;S.borders=borders;
     const ys=S.data.map(p=>p.y).filter(Boolean);Y0=Math.floor(Math.min(...ys)/10)*10;Y1=Math.max(...ys,new Date().getFullYear())+1;
     $('yr').min=Y0;$('yr').max=Y1;$('yr').value=Y1;$('yrA').min=Y0;$('yrA').max=Y1;$('yrA').value=Y0;$('y0').textContent=Y0;$('y1').textContent=Y1-1;
