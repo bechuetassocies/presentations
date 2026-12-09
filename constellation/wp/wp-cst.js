@@ -6,8 +6,8 @@
   var meta = document.querySelector('.bechu-page-intro .bechu-meta');
   if (meta && !meta.querySelector('.bpj-intro')) {
     meta.insertAdjacentHTML('beforeend', en0
-      ? '<div class="bpj-intro"><p class="l1">Urban planning, housing, offices, public facilities, historic monuments.</p><p class="l2">Cross-disciplinary expertise serving every project</p></div>'
-      : '<div class="bpj-intro"><p class="l1">Urbanisme, logement, tertiaire, équipement, monuments historiques.</p><p class="l2">Une expertise transversale au service de chaque projet</p></div>');
+      ? '<div class="bpj-intro"><p class="l1">Urban planning, housing, offices, public facilities, historic monuments: cross-disciplinary expertise serving every project.</p></div>'
+      : '<div class="bpj-intro"><p class="l1">Urbanisme, logement, tertiaire, équipement, monuments historiques : une expertise transversale au service de chaque projet.</p></div>');
   }
   var rc = document.querySelector('.bechu-results-count');
   var grid = document.getElementById('bechu-grid');
