@@ -73,7 +73,7 @@
     'Saint Denis': '圣但尼', 'Oujda · Maroc': '乌杰达 · 摩洛哥', 'Corbeil-Essonnes': '科尔贝-埃松', 'Chaville': '沙维尔',
     'Principauté de Monaco': '摩纳哥公国', 'Ekaterinbourg · Russie': '叶卡捷琳堡 · 俄罗斯', 'Perm · Russie': '彼尔姆 · 俄罗斯',
     'Billancourt': '比扬古', 'Ile Seguin': '塞甘岛', 'Biarritz': '比亚里茨', 'Beyrouth · Liban': '贝鲁特 · 黎巴嫩', 'Gennevilliers': '热讷维利耶',
-    'Le Lamentin': '拉芒坦', 'Shanghai · Chine': '上海 · 中国', 'Bagdad': '巴格达', 'Moscou · Russie': '莫斯科 · 俄罗斯'
+    'Le Lamentin': '拉芒坦', 'Shanghai · Chine': '上海 · 中国', 'Suzhou · Chine': '苏州 · 中国', 'Bagdad': '巴格达', 'Moscou · Russie': '莫斯科 · 俄罗斯'
   };
   var ATTR = { 'Rechercher un projet…': '搜索项目…', 'Projet, client, ville, programme…': '项目、业主、城市、功能…' };
 
