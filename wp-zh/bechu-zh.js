@@ -103,7 +103,13 @@
       else { var rr = path.match(/^\/regards\/([^\/]+)\/?$/); if (rr) a.setAttribute('href', '/en/regards/' + rr[1] + '/'); }
     });
   }
-  var LS = document.createElement('style'); LS.textContent = '.b-lang{white-space:nowrap}.b-lang a{display:inline!important;padding-left:0!important;padding-right:0!important}.b-lang .b-zh-lang{margin-left:2px}'; document.head.appendChild(LS);
+  var LS = document.createElement('style'); LS.textContent = '.b-lang{white-space:nowrap}.b-lang a{display:inline!important;padding-left:0!important;padding-right:0!important}' +
+    '@media (max-width:768px){html body .main-navigation.toggled .main-nav ul li.b-lang{font-size:12px!important;line-height:1.4!important}' +
+    'html body .main-navigation.toggled .main-nav ul li.b-lang>a.b-l{display:inline-block!important;font-size:12px!important;line-height:1.4!important;letter-spacing:.22em!important;font-weight:400!important;padding:10px 0!important;color:#1B1B1B!important;opacity:1!important}' +
+    'html body .main-navigation.toggled .main-nav ul li.b-lang>a.b-l::before,html body .main-navigation.toggled .main-nav ul li.b-lang>a.b-l::after{content:none!important;display:none!important}' +
+    'html body .main-navigation.toggled .main-nav ul li.b-lang>a.b-l *{display:inline!important}' +
+    'html body .main-navigation.toggled .main-nav ul li.b-lang .b-sep{font-size:12px;letter-spacing:.22em;color:#1B1B1B}' +
+    'html body .main-navigation.toggled .main-nav ul li.b-lang>a.b-l span[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:.3em}}'; document.head.appendChild(LS);
   function run() {
     if (isZH) {
       document.documentElement.lang = 'zh-Hans';
@@ -136,11 +142,12 @@
     var targets = document.querySelectorAll('.b-lang');
     targets.forEach(function (el) {
       if (el.querySelector('.b-zh-lang')) return;
-      if (isZH) {
-        el.innerHTML = '<a href="' + fromZH(p, false) + '" hreflang="fr" lang="fr">FR</a> / <a href="' + fromZH(p, true) + '" hreflang="en" lang="en">EN</a> / <a class="b-zh-lang" href="' + p + '" aria-current="true" hreflang="zh-Hans" lang="zh-Hans">中文</a>';
-      } else {
-        var s = document.createElement('span'); s.innerHTML = ' / <a class="b-zh-lang" href="' + here + '" hreflang="zh-Hans" lang="zh-Hans">中文</a>'; el.appendChild(s);
-      }
+      /* FR / EN / 中文 : trois liens simples, la langue courante soulignée (même rendu sur ordinateur et dans le menu mobile) */
+      var a0 = el.querySelector('a'), alt = a0 ? a0.getAttribute('href') : '/';
+      var fr = isZH ? fromZH(p, false) : (isEN ? alt : p), en = isZH ? fromZH(p, true) : (isEN ? p : alt), zh = isZH ? p : here;
+      var cur = isZH ? 'zh' : (isEN ? 'en' : 'fr');
+      var mk = function (k, t, h, c) { return '<a class="b-l' + (c ? ' ' + c : '') + '" href="' + h + '" hreflang="' + (k === 'zh' ? 'zh-Hans' : k) + '" lang="' + (k === 'zh' ? 'zh-Hans' : k) + '"><span' + (k === cur ? ' aria-current="true"' : '') + '>' + t + '</span></a>'; };
+      el.innerHTML = mk('fr', 'FR', fr) + '<span class="b-sep"> / </span>' + mk('en', 'EN', en) + '<span class="b-sep"> / </span>' + mk('zh', '中文', zh, 'b-zh-lang');
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 50); });
