@@ -104,13 +104,13 @@
     });
   }
   var LS = document.createElement('style'); LS.textContent = '.b-lang{white-space:nowrap}.b-lang a{display:inline!important;padding-left:0!important;padding-right:0!important}' +
-    '@media (max-width:768px){html body .main-navigation.toggled .main-nav ul li.b-lang{font-size:12px!important;line-height:1.4!important}' +
-    'html body .main-navigation.toggled .main-nav ul li.b-lang>a.b-l{display:inline-block!important;font-size:12px!important;line-height:1.4!important;letter-spacing:.22em!important;font-weight:400!important;font-style:normal!important;padding:10px 0!important;color:#1B1B1B!important;opacity:1!important;border:0!important;text-decoration:none!important;box-shadow:none!important}' +
+    '@media (max-width:768px){html body .main-navigation.toggled .main-nav ul li.b-lang{font-size:clamp(34px,10.5vw,41px)!important;line-height:1.1!important}' +
+    'html body .main-navigation.toggled .main-nav ul li.b-lang>a.b-l{display:inline-block!important;font-size:clamp(34px,10.5vw,41px)!important;line-height:1.1!important;letter-spacing:-.01em!important;font-weight:400!important;font-style:normal!important;padding:6px 0!important;color:#1B1B1B!important;opacity:1!important;border:0!important;text-decoration:none!important;box-shadow:none!important}' +
     'html body .main-navigation.toggled .main-nav ul li.b-lang>a.b-l span{font-style:normal!important;border:0!important;box-shadow:none!important;text-decoration:none!important;background:none!important}' +
     'html body .main-navigation.toggled .main-nav ul li.b-lang>a.b-l::before,html body .main-navigation.toggled .main-nav ul li.b-lang>a.b-l::after{content:none!important;display:none!important}' +
     'html body .main-navigation.toggled .main-nav ul li.b-lang>a.b-l *{display:inline!important}' +
-    'html body .main-navigation.toggled .main-nav ul li.b-lang .b-sep{font-size:12px;letter-spacing:.22em;color:#1B1B1B}' +
-    'html body .main-navigation.toggled .main-nav ul li.b-lang>a.b-l span[aria-current]{font-weight:700!important;text-decoration:underline!important;text-underline-offset:.3em}}'; document.head.appendChild(LS);
+    'html body .main-navigation.toggled .main-nav ul li.b-lang .b-sep{font-size:clamp(34px,10.5vw,41px);font-weight:300;color:#1B1B1B}' +
+    'html body .main-navigation.toggled .main-nav ul li.b-lang>a.b-l span[aria-current]{font-weight:700!important}}'; document.head.appendChild(LS);
   function run() {
     if (isZH) {
       document.documentElement.lang = 'zh-Hans';
