@@ -108,10 +108,10 @@
     if (isZH) {
       document.documentElement.lang = 'zh-Hans';
       var U = '/wp-content/uploads/2026/12/', ff = document.createElement('style');
-      ff.textContent = '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-light.woff2) format("woff2");font-weight:100 349;font-display:swap}' +
-        '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-regular.woff2) format("woff2");font-weight:350 549;font-display:swap}' +
-        '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-bold.woff2) format("woff2");font-weight:550 900;font-display:swap}' +
-        '@font-face{font-family:"LXGW WenKai";src:url(' + U + 'lxgw-wenkai-gb-medium.woff2) format("woff2");font-weight:100 900;font-display:swap}';
+      ff.textContent = '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-light-v2.woff2) format("woff2");font-weight:100 349;font-display:swap}' +
+        '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-regular-v2.woff2) format("woff2");font-weight:350 549;font-display:swap}' +
+        '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-bold-v2.woff2) format("woff2");font-weight:550 900;font-display:swap}' +
+        '@font-face{font-family:"LXGW WenKai";src:url(' + U + 'lxgw-wenkai-gb-medium-v2.woff2) format("woff2");font-weight:100 900;font-display:swap}';
       document.head.appendChild(ff);
       var st = document.createElement('style');
       st.textContent = 'html[lang="zh-Hans"] body, html[lang="zh-Hans"] body *{font-family:Altform,"DM Sans","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif!important}' +

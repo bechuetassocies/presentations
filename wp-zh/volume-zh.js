@@ -43,9 +43,9 @@
       document.documentElement.lang = 'zh-Hans';
       var U = '/wp-content/uploads/2026/12/';
       var ff = document.createElement('style');
-      ff.textContent = '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-regular.woff2) format("woff2");font-weight:100 450;font-display:swap}' +
-        '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-medium.woff2) format("woff2");font-weight:451 900;font-display:swap}' +
-        '@font-face{font-family:"LXGW WenKai";src:url(' + U + 'lxgw-wenkai-gb-medium.woff2) format("woff2");font-weight:100 900;font-display:swap}';
+      ff.textContent = '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-regular-v2.woff2) format("woff2");font-weight:100 450;font-display:swap}' +
+        '@font-face{font-family:"Noto Sans SC";src:url(' + U + 'noto-sans-sc-medium-v2.woff2) format("woff2");font-weight:451 900;font-display:swap}' +
+        '@font-face{font-family:"LXGW WenKai";src:url(' + U + 'lxgw-wenkai-gb-medium-v2.woff2) format("woff2");font-weight:100 900;font-display:swap}';
       document.head.appendChild(ff);
       /* l'accent Garamond italique devient LXGW WenKai (楷体) */
       document.querySelectorAll('body *').forEach(function (el) {
