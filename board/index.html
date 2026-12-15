@@ -24,7 +24,7 @@ input,textarea{border:1px solid var(--k);background:var(--w);padding:10px 12px;f
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.3;display:block}
 /* accueil */
 #home{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-#plan{background:#ff5a36;color:var(--k);display:block;width:100%;height:100%;min-height:260px}
+#plan{background:var(--k);color:var(--w);display:block;width:100%;height:0;min-height:100%}
 #home form{padding:clamp(24px,5vw,72px);display:flex;flex-direction:column;justify-content:center;gap:22px}
 h1{font-size:clamp(44px,6vw,76px);line-height:1;margin:0;letter-spacing:-.03em}
 #home p{margin:0;max-width:44ch}label{font-weight:700;display:block}label input{font-weight:400;margin-top:8px}
@@ -34,10 +34,13 @@ h1{font-size:clamp(44px,6vw,76px);line-height:1;margin:0;letter-spacing:-.03em}
 /* couleurs du 82 et personnages */
 .c0{--c:#ff5a36;--t:#1b1b1b}.c1{--c:#c9b6ff;--t:#1b1b1b}.c2{--c:#2a45ff;--t:#fff}.c3{--c:#ffd02e;--t:#1b1b1b}.c4{--c:#9fe3c0;--t:#1b1b1b}.c5{--c:#ffb1d0;--t:#1b1b1b}
 .av{display:inline-block;flex:none;width:28px;height:28px;background:var(--c);color:var(--t);vertical-align:middle}.av svg{display:block;width:100%;height:100%;fill:currentColor}
-.pick{display:grid;gap:8px}.pick>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pick{display:grid;gap:8px}.pick>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.pick>.cols{grid-template-columns:repeat(6,minmax(0,1fr))}#pk1>div:first-child{grid-template-columns:repeat(12,minmax(0,1fr))}
+@media(max-width:1100px){#pk1>div:first-child{grid-template-columns:repeat(8,minmax(0,1fr))}}@media(max-width:480px){.pick>div:first-child,#pk1>div:first-child{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@keyframes d0{0%,100%{transform:translate(0,0)}25%{transform:translate(-14%,-22%)}50%{transform:translate(0,0)}75%{transform:translate(14%,-22%)}}@keyframes d1{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg) translateY(-16%)}}@keyframes d2{0%,100%{transform:scale(1,1)}25%{transform:scale(1.12,.8)}50%{transform:translateY(-34%)}75%{transform:scale(-1,1)}}
+#plan .sp{transform-box:fill-box;transform-origin:50% 100%}#plan .d0{animation:d0 1.2s steps(2,jump-none) infinite}#plan .d1{animation:d1 .9s steps(2,jump-none) infinite}#plan .d2{animation:d2 1.5s steps(2,jump-none) infinite}
 .pick button{padding:0;min-height:0;aspect-ratio:1;border:1px solid var(--k);background:var(--w);color:var(--k)}.pick button .av{width:100%;height:100%;--c:transparent;--t:currentColor}
-.pick button[aria-pressed=true]{background:var(--c);color:var(--t);outline:2px solid var(--k);outline-offset:1px}.pick .cols button{aspect-ratio:auto;height:34px;background:var(--c)}
-@keyframes hop{50%{transform:translateY(-8%)}}#ppl .av svg,.cur .av svg,#plan .sp{transform-box:fill-box;animation:hop .9s steps(2,jump-none) infinite}
+.pick button[aria-pressed=true]{background:var(--c);color:var(--t);outline:2px solid var(--k);outline-offset:1px}.pick .cols button{aspect-ratio:auto;height:28px;background:var(--c)}
+@keyframes hop{50%{transform:translateY(-8%)}}#ppl .av svg,.cur .av svg{animation:hop .9s steps(2,jump-none) infinite}
 /* board */
 #app{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
 #stage{position:absolute;inset:0;touch-action:none;overflow:hidden;cursor:default;outline:none}
@@ -94,7 +97,7 @@ dialog form{display:grid;gap:16px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <main id="home" hidden>
-<svg id="plan" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#1b1b1b" stroke-width="1.5" aria-hidden="true"></svg>
+<svg id="plan" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="1.5" aria-hidden="true"></svg>
 <form id="start"><h1 aria-label="Bechu board"><span class="bb" aria-hidden="true"><i></i>board</span></h1>
 <p>Un grand plan de travail à plusieurs. Ouvrez un board, envoyez le lien : vos invités entrent avec leur prénom, sans compte.</p>
 <label>Votre prénom<input id="who" maxlength="24" autocomplete="given-name"></label>
@@ -142,7 +145,19 @@ const SP=[['Chat','#........#|##......##|##########|##.####.##|##.####.##|######
 ['Fusée','....##....|...####...|..######..|..##..##..|..##..##..|..######..|.########.|##.####.##|#..####..#|....##....'],
 ['Tasse','..#..#....|...#..#...|..#..#....|..........|########..|#.##.####.|#.##.##..#|########.#|#.##.####.|.######...'],
 ['Lune','...####...|..####....|.####.....|####......|####......|####......|####.....#|.####...##|..#######.|...####...'],
-['Baleine','.....#.#..|......#...|......#...|#...#####.|##.#######|##.####.##|##########|.#########|..#######.|...####...']];
+['Baleine','.....#.#..|......#...|......#...|#...#####.|##.#######|##.####.##|##########|.#########|..#######.|...####...'],
+['Lapin','..##..##..|..##..##..|..##..##..|..######..|.########.|.#.####.#.|.########.|.###..###.|..######..|..##..##..'],
+['Dino','.....#####|.....#.###|.....#####|.....###..|#...#####.|##.#####..|########..|.#######..|..##.##...|..##.###..'],
+['Poisson','..........|...####...|..######.#|.########.|##.#######|##########|.########.|..######.#|...####...|..........'],
+['Papillon','.#......#.|..#....#..|###.##.###|#.######.#|#.######.#|.########.|...####...|.###..###.|.#.#..#.#.|.###..###.'],
+['Fleur','...####...|.########.|.###..###.|.##....##.|.###..###.|.########.|...####...|.#..##..#.|..######..|....##....'],
+['Arbre','....##....|...####...|..######..|...####...|..######..|.########.|..######..|##########|....##....|....##....'],
+['Nuage','..........|...###....|..#####...|.#######..|#########.|##########|##########|.########.|..#..#..#.|.#..#..#..'],
+['Crayon','.......##.|......####|.....##.##|....##.##.|...##.##..|..##.##...|.##.##....|.####.....|.###......|##........'],
+['Lampe','...####...|..######..|.########.|##########|....##....|.#..##..#.|....##....|....##....|...####...|..######..'],
+['Chaise','.##.......|.##.......|.##.......|.##.......|.#######..|.########.|.##...##..|.##...##..|.##...##..|.##...##..'],
+['Grue','..#.......|.########.|###.#..#..|..#.....#.|.###....#.|..#....###|.###...###|..#.......|.###......|#####.....'],
+['Clé','..####....|.######...|.##..##...|.##..##...|.######...|..####....|...##.....|...####...|...##.....|...####...']];
 const CO=['Orange','Lilas','Bleu','Jaune','Menthe','Rose'];
 const px=SP.map(([,g])=>g.split('|').flatMap((l,y)=>[...l].map((c,x)=>c==='#'?`M${x+1} ${y+1}h1v1h-1z`:'')).join(''));
 const okav=a=>a&&Number.isInteger(a.i)&&a.i>=0&&a.i<SP.length&&Number.isInteger(a.c)&&a.c>=0&&a.c<6;
@@ -161,9 +176,10 @@ const TPL={
 if(!bid){
  $('#home').hidden=false;$('#who').value=me;picker($('#pk1'));
  // plan abstrait : murs, portes, trame
- let g='<path stroke="none" fill="#ffd02e" d="M100 160H500V400H100z"/><path stroke="none" fill="#c9b6ff" d="M100 400H320V640H100z"/><path stroke="none" fill="#9fe3c0" d="M320 400H500V640H320z"/>';for(let i=0;i<8;i++)for(let j=0;j<11;j++)g+=`<path d="M${i*80+16} ${j*80}h8M${i*80+20} ${j*80-4}v8" opacity=".5"/>`;
- g+='<path stroke-width="7" d="M100 160H500V420M500 500V640H320M240 640H100V400M100 320V160M100 400H260M340 400H500M320 400V480M320 560V640"/><path d="M100 320a80 80 0 0 1 80 80M500 420a80 80 0 0 0-80 80M240 640a80 80 0 0 1 80-80M260 400a80 80 0 0 1 80-80V400"/><rect x="180" y="224" width="240" height="62" fill="#fff"/><path d="M60 160V640M52 160h16M52 640h16M100 120H500M100 112v16M500 112v16"/>';
- [[0,190,172],[5,250,172],[2,310,172],[8,370,172],[6,190,292],[11,250,292],[1,310,292],[4,370,292],[7,180,500],[3,410,540]].forEach(([i,x,y],n)=>{g+=`<g transform="translate(${x} ${y}) scale(3.8)"><path class="sp" style="animation-delay:-${n*.23}s" shape-rendering="crispEdges" stroke="none" fill="#1b1b1b" d="${px[i]}"/></g>`});
+ let g='';for(let i=0;i<8;i++)for(let j=0;j<11;j++)g+=`<path d="M${i*80+16} ${j*80}h8M${i*80+20} ${j*80-4}v8" opacity=".5"/>`;
+ g+='<path stroke-width="7" d="M100 160H500V420M500 500V640H320M240 640H100V400M100 320V160M100 400H260M340 400H500M320 400V480M320 560V640"/><path d="M100 320a80 80 0 0 1 80 80M500 420a80 80 0 0 0-80 80M240 640a80 80 0 0 1 80-80M260 400a80 80 0 0 1 80-80V400"/><rect x="180" y="224" width="240" height="62"/><path d="M60 160V640M52 160h16M52 640h16M100 120H500M100 112v16M500 112v16"/>';
+ // [personnage, x, y, couleur] : ils dansent autour de la table et dans les pièces
+ [[0,186,186,5],[5,232,186,3],[12,278,186,4],[8,324,186,0],[15,370,186,1],[6,186,296,0],[11,232,296,4],[4,278,296,1],[18,324,296,3],[13,370,296,5],[7,150,470,3],[16,232,560,4],[1,400,560,0],[2,446,450,5],[14,40,60,1],[10,530,700,3]].forEach(([i,x,y,c],n)=>{g+=`<g transform="translate(${x} ${y}) scale(2.7)"><path class="sp d${n%3}" style="animation-delay:-${(n*.37).toFixed(2)}s" shape-rendering="crispEdges" stroke="none" fill="${['#ff5a36','#c9b6ff','','#ffd02e','#9fe3c0','#ffb1d0'][c]}" d="${px[i]}"/></g>`});
  $('#plan').innerHTML=g;
  const rec=ls.get('t-recent',[]);if(rec.length){const l=D.createElement('label');l.textContent='Boards récents';l.style.marginBottom='8px';$('#recent').append(l);for(const r of rec.slice(0,6)){const a=D.createElement('a');a.href='#b='+r.id;a.textContent=r.t||'Sans titre';$('#recent').append(a)}}
  $('#start').onsubmit=e=>e.preventDefault();
