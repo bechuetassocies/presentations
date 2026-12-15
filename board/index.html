@@ -91,7 +91,8 @@ h1{font-size:clamp(44px,6vw,76px);line-height:1;margin:0;letter-spacing:-.03em}
 #state{position:absolute;left:16px;top:66px;z-index:39;background:var(--w);font-size:13px;padding:2px 4px}
 dialog{border:1px solid var(--k);padding:28px;width:min(460px,calc(100% - 32px));color:inherit}dialog::backdrop{background:rgba(27,27,27,.6)}
 dialog h2{margin:0 0 14px;font-size:28px;line-height:1.1}dialog dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 20px}dt{font-weight:700}dd{margin:0}
-dialog form{display:grid;gap:16px}
+dialog form{display:grid;gap:16px}.note-s{font-size:14px;margin:0}.err{font-weight:700;margin:0}.row{display:flex}.row input{border-right:0}.opt2{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--k);padding:12px;font-weight:400;cursor:pointer}.opt2 input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--k);flex:none}.opt2 b{display:block}.opt2:has(:checked){outline:2px solid var(--k)}
+#recent a,#team a{display:flex;justify-content:space-between;gap:16px}#team a{padding:10px 0;border-top:1px solid var(--k);color:inherit;text-decoration:none}#team a:hover{font-weight:700}#team a span:last-child{font-size:13px;white-space:nowrap}#team .all{max-height:260px;overflow:auto}#home form{overflow:auto}
 @media(max-width:1080px){#zoom{bottom:88px}}
 @media(max-width:700px){#top .opt,#zoom .opt{display:none}#title{width:34vw}#tools button{min-width:58px}#tools{justify-content:flex-start}#ppl button:nth-child(n+4){display:none}#top button{padding:0 10px}#title{width:calc(100vw - 210px)}#ppl{top:70px}#state{top:120px}#side{top:124px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -102,9 +103,10 @@ dialog form{display:grid;gap:16px}
 <p>Un grand plan de travail à plusieurs. Ouvrez un board, envoyez le lien : vos invités entrent avec leur prénom, sans compte.</p>
 <label>Votre prénom<input id="who" maxlength="24" autocomplete="given-name"></label>
 <div><label style="margin-bottom:8px">Votre personnage</label><div class="pick" id="pk1"></div></div>
-<div><label style="margin-bottom:8px">Nouveau board</label><div class="tpl">
-<button data-tpl="vide">Page blanche</button><button data-tpl="revue">Revue de projet</button><button data-tpl="idees">Idées et votes</button><button data-tpl="mood">Moodboard</button></div></div>
-<div id="recent"></div></form></main>
+<div id="gate" hidden><label for="code">Code de l’agence</label><div class="row" style="margin:8px 0"><input id="code" type="password" maxlength="64" autocomplete="current-password"><button id="unlock" class="on">Valider</button></div><p class="err" id="gerr" hidden></p><p class="note-s">Il sert à créer un board et à voir ceux de l’agence. Demandé une seule fois sur cet appareil. Pour rejoindre un board, ouvrez simplement le lien reçu.</p></div>
+<div id="make" hidden><label style="margin-bottom:8px">Nouveau board</label><div class="tpl">
+<button type="button" data-tpl="vide">Page blanche</button><button type="button" data-tpl="revue">Revue de projet</button><button type="button" data-tpl="idees">Idées et votes</button><button type="button" data-tpl="mood">Moodboard</button></div></div>
+<div id="team"></div><div id="recent"></div></form></main>
 <div id="app" hidden>
 <div id="stage" tabindex="0" aria-label="Plan de travail"><div id="world"><svg id="links"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="#1b1b1b" stroke-width="1.5"/></marker></defs></svg><div id="marq" hidden></div><div id="handle" hidden></div></div></div>
 <div class="bar" id="top"><button id="bhome" title="Tous mes boards" aria-label="Bechu board : tous mes boards"><span class="bb"><i></i>board</span></button><input id="title" maxlength="120" aria-label="Nom du board" placeholder="Sans titre"><button id="invite">Inviter</button><button id="more" class="opt">Plus</button></div>
@@ -120,6 +122,9 @@ dialog form{display:grid;gap:16px}
 <dialog id="dmore"><h2>Raccourcis et sauvegarde</h2><dl><dt>Espace + glisser</dt><dd>se déplacer</dd><dt>Ctrl + molette</dt><dd>zoomer</dd><dt>Double-clic</dt><dd>écrire</dd><dt>Maj + clic</dt><dd>sélection multiple</dd><dt>Ctrl + D</dt><dd>dupliquer</dd><dt>Ctrl + Z</dt><dd>annuler</dd><dt>Ctrl + V</dt><dd>coller une image</dd><dt>Suppr</dt><dd>effacer</dd></dl>
 <form method="dialog"><button value="exp">Télécharger une sauvegarde</button><button value="imp">Importer une sauvegarde</button><button value="name">Changer de prénom ou de personnage</button><button value="">Fermer</button></form></dialog>
 </div>
+<dialog id="dset"><form><h2>Choisissez le code de l’agence</h2><p class="note-s">Vos collègues le taperont une seule fois par appareil. 8 caractères minimum, une petite phrase marche très bien. Évitez un mot de passe que vous utilisez ailleurs.</p><label>Nouveau code<input id="c1" type="password" minlength="8" maxlength="64" required autocomplete="new-password"></label><label>Encore une fois<input id="c2" type="password" maxlength="64" required autocomplete="new-password"></label><p class="err" id="serr" hidden></p><button class="on">Enregistrer</button></form></dialog>
+<dialog id="dcode"><form><h2>Board réservé à l’agence</h2><label>Code de l’agence<input id="code2" type="password" maxlength="64" required autocomplete="current-password"></label><p class="err" id="cerr" hidden></p><p class="note-s">Demandé une seule fois sur cet appareil.</p><button class="on">Entrer</button></form></dialog>
+<dialog id="dinv"><h2>Inviter</h2><form method="dialog"><label class="opt2"><input type="radio" name="acc" value="0"><span><b>Toute personne qui a le lien</b>Elle entre avec son prénom, sans code.</span></label><label class="opt2"><input type="radio" name="acc" value="1"><span><b>Réservé à l’agence</b>Le code est demandé une seule fois par appareil.</span></label><p class="note-s" id="invn"></p><button type="button" id="copy" class="on">Copier le lien</button><button value="">Fermer</button></form></dialog>
 <script src="config.js"></script>
 <script>
 "use strict";{
@@ -132,6 +137,10 @@ const bid=(location.hash.match(/^#b=([a-z0-9]{20,40})$/)||[])[1];
 let me=ls.get('t-name',''),pid=sessionStorage.getItem('t-pid')||rid(10);sessionStorage.setItem('t-pid',pid);
 let uid=ls.get('t-uid','');if(!uid){uid=rid(12);ls.set('t-uid',uid)}
 addEventListener('hashchange',()=>location.reload());
+// accès : le code n'est jamais gardé, seulement un jeton propre à cet appareil
+let tok=ls.get('t-tok','');const setTok=t=>{tok=t;ls.set('t-tok',t)};
+const rpc=async(f,a,o={})=>{const r=await fetch(DB+'/rest/v1/rpc/'+f,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify(a),...o});if(!r.ok){const e=new Error('http');e.status=r.status;throw e}const t=await r.text();return t?JSON.parse(t):null};
+const unlock=async(inp,err)=>{err.hidden=true;try{const d=await rpc('table_unlock',{code:inp.value,name:me||$('#who').value.trim()});if(d.tok){setTok(d.tok);inp.value='';return true}err.textContent=d.err==='attente'?'Trop d’essais. Réessayez dans dix minutes.':'Ce n’est pas le bon code.'}catch{err.textContent='Connexion impossible pour le moment.'}err.hidden=false;inp.select();return false};
 
 /* ---------- personnages (dessins originaux, 10 x 10 pixels) ---------- */
 const SP=[['Chat','#........#|##......##|##########|##.####.##|##.####.##|##########|####..####|.########.|..##..##..|..##..##..'],
@@ -181,9 +190,13 @@ if(!bid){
  // [personnage, x, y, couleur] : ils dansent autour de la table et dans les pièces
  [[0,186,186,5],[5,232,186,3],[12,278,186,4],[8,324,186,0],[15,370,186,1],[6,186,296,0],[11,232,296,4],[4,278,296,1],[18,324,296,3],[13,370,296,5],[7,150,470,3],[16,232,560,4],[1,400,560,0],[2,446,450,5],[14,40,60,1],[10,530,700,3]].forEach(([i,x,y,c],n)=>{g+=`<g transform="translate(${x} ${y}) scale(2.7)"><path class="sp d${n%3}" style="animation-delay:-${(n*.37).toFixed(2)}s" shape-rendering="crispEdges" stroke="none" fill="${['#ff5a36','#c9b6ff','','#ffd02e','#9fe3c0','#ffb1d0'][c]}" d="${px[i]}"/></g>`});
  $('#plan').innerHTML=g;
+ const alertHome=()=>{const e=$('#gerr');$('#gate').hidden=false;e.textContent='Création impossible pour le moment. Réessayez.';e.hidden=false};
  const rec=ls.get('t-recent',[]);if(rec.length){const l=D.createElement('label');l.textContent='Boards récents';l.style.marginBottom='8px';$('#recent').append(l);for(const r of rec.slice(0,6)){const a=D.createElement('a');a.href='#b='+r.id;a.textContent=r.t||'Sans titre';$('#recent').append(a)}}
- $('#start').onsubmit=e=>e.preventDefault();
- D.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{const n=$('#who').value.trim();if(!n){$('#who').focus();return}ls.set('t-name',n);ls.set('t-av',av);const id=rid(24);sessionStorage.setItem('t-new-'+id,b.dataset.tpl);location.hash='b='+id});
+ const member=()=>{const on=!DB||!!tok;$('#gate').hidden=on;$('#make').hidden=!on;if(!tok)$('#team').textContent='';else if(DB)team()};
+ const team=async()=>{try{const l=await rpc('table_list',{tok});if(!l){setTok('');return member()}const t=$('#team');t.textContent='';if(!l.length)return;$('#recent').hidden=true;const h=D.createElement('label');h.textContent='Boards de l’agence';h.style.marginBottom='8px';const a=D.createElement('div');a.className='all';for(const b of l){const x=D.createElement('a'),n=D.createElement('span'),d=D.createElement('span');x.href='#b='+b.id;n.textContent=b.t||'Sans titre';d.textContent=(b.p?'réservé, ':'')+new Date(b.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});x.append(n,d);a.append(x)}t.append(h,a)}catch{}};
+ $('#start').onsubmit=async e=>{e.preventDefault();if(!$('#gate').hidden&&$('#code').value&&await unlock($('#code'),$('#gerr')))member()};member();
+ const su=(location.hash.match(/^#setup=([a-z0-9]{20,})$/)||[])[1];if(su&&DB){$('#dset').showModal();$('#dset form').onsubmit=async e=>{e.preventDefault();const er=$('#serr'),say=t=>{er.textContent=t;er.hidden=false};if($('#c1').value!==$('#c2').value)return say('Les deux codes sont différents.');try{const d=await rpc('table_setup',{s:su,code:$('#c1').value,name:me});if(!d.tok)return say(d.err==='court'?'Il faut au moins 8 caractères.':'Ce lien a déjà servi. Demandez-en un nouveau.');setTok(d.tok);location.replace(location.pathname)}catch{say('Connexion impossible pour le moment.')}}}
+ D.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=async()=>{const n=$('#who').value.trim();if(!n){$('#who').focus();return}ls.set('t-name',n);ls.set('t-av',av);const id=rid(24);if(DB)try{await rpc('table_create',{b:id,title:TPL[b.dataset.tpl][0],who:n,tok})}catch(e){if(e.status===403){setTok('');member()}else alertHome();return}sessionStorage.setItem('t-new-'+id,b.dataset.tpl);location.hash='b='+id});
 }else{
 /* ---------- données ---------- */
 $('#app').hidden=false;
@@ -201,17 +214,17 @@ function setp(path,val){const ks=path.split('/').filter(Boolean);if(ks.some(bad)
 let q={},fly=null,timer=0,fails=0;
 function enq(p,v){for(const k in q){if(p.startsWith(k+'/')){if(q[k]!=null){const ks=p.slice(k.length+1).split('/');let o=q[k];for(const x of ks.slice(0,-1))o=o[x]??={};v==null?delete o[ks.at(-1)]:o[ks.at(-1)]=v}return}if(k.startsWith(p+'/'))delete q[k]}q[p]=v&&typeof v==='object'?structuredClone(v):v}
 function write(patch){for(const p in patch){setp(p,patch[p]);enq(p,patch[p])}if(!timer&&!fails)timer=setTimeout(flush,DB?150:70);paint()}
-const rpc=async(f,a,o={})=>{const r=await fetch(DB+'/rest/v1/rpc/'+f,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify(a),...o});if(!r.ok){const e=new Error('http');e.status=r.status;throw e}const t=await r.text();return t?JSON.parse(t):null};
-let since=0,hot=Date.now();
+let since=0,hot=Date.now(),priv=false;
+const locked=()=>{if($('#dname').open)$('#dname').close();$('#state').textContent='Board réservé à l’agence';const d=$('#dcode');if(!d.open)d.showModal();d.oncancel=e=>e.preventDefault();d.querySelector('form').onsubmit=async e=>{e.preventDefault();if(await unlock($('#code2'),$('#cerr'))){d.close();fails=0;since=0;sync()}}};
 let bc,LK='t-board-'+bid;
 async function flush(){timer=0;if(DB)return sync();if(fly||!Object.keys(q).length)return;fly=q;q={};
  if(!DB){bc.postMessage(fly);fly=null;clearTimeout(flush.s);flush.s=setTimeout(()=>{if(!ls.set(LK,{meta:S.meta,items:S.items}))toast('Mémoire du navigateur pleine : téléchargez une sauvegarde')},300)}}
 // envoi et réception dans le même appel, un seul à la fois
 async function sync(){if(fly)return;clearTimeout(timer);timer=0;clearTimeout(sync.t);fly=q;q={};const sent=Object.keys(fly).some(k=>!k.startsWith('people/'));if(sent)hot=Date.now();
- try{const d=await rpc('table_sync',{b:bid,since,patch:fly});fly=null;fails=0;offset=d.now-Date.now();if(!since&&ready)S={},all=true;since=d.seq;
+ try{const d=await rpc('table_sync',{b:bid,since,patch:fly,tok:tok||null});fly=null;fails=0;priv=!!d.priv;if(tok&&!d.member)setTok('');offset=d.now-Date.now();if(!since&&ready)S={},all=true;since=d.seq;
   for(const k in d.rows){setp(k,d.rows[k]);if(!k.startsWith('people/'+pid))hot=Date.now()}
   for(const p in q)setp(p,q[p]);setOn(true);if(!ready){ready=true;first()}paint()}
- catch(e){const st=e.status;if(st>=400&&st<500&&st!==429&&st!==408){fly=null;since=0;fails=Math.max(3,fails+1);toast(ready?'Modification refusée par la base ('+st+')':'Base inaccessible ('+st+') : vérifiez config.js et base.sql',8000)}
+ catch(e){const st=e.status;if(st===403){fly=null;since=0;return locked()}if(st===404&&!ready){fly=null;$('#state').textContent='Ce board n’existe pas. Vérifiez le lien reçu.';return}if(st>=400&&st<500&&st!==429&&st!==408){fly=null;since=0;fails=Math.max(3,fails+1);toast(ready?'Modification refusée par la base ('+st+')':'Base inaccessible ('+st+') : vérifiez config.js et base.sql',8000)}
   else{const later=q;q=fly;fly=null;for(const p in later)enq(p,later[p]);fails++}setOn(false);sync.t=setTimeout(sync,Math.min(15000,800*2**fails));return}
  if(Object.keys(q).length)timer=setTimeout(flush,120);
  else sync.t=setTimeout(sync,D.hidden?30000:Date.now()-hot>90000?5000:others().length?1200:3000)}
@@ -226,8 +239,8 @@ function connect(){if(!DB){bc=new BroadcastChannel(LK);bc.onmessage=e=>{if(e.dat
 const imgs=new Map(),okimg=s=>typeof s==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(s);
 const idb=()=>idb.p??=new Promise((y,n)=>{const r=indexedDB.open('t-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>y(r.result);r.onerror=n});
 const idbDo=async(m,f)=>{const s=(await idb()).transaction('i',m).objectStore('i'),r=f(s);return new Promise((y,n)=>{r.onsuccess=()=>y(r.result);r.onerror=n})};
-function loadImg(k){if(!/^[a-z0-9]+$/.test(k))return Promise.reject();if(!imgs.has(k)){const p=(DB?idbDo('readonly',s=>s.get(k)).catch(()=>null).then(c=>okimg(c)?c:rpc('table_image_get',{b:bid,k}).then(x=>{if(okimg(x))idbDo('readwrite',o=>o.put(x,k)).catch(()=>{});return x})):idbDo('readonly',s=>s.get(k))).then(s=>{if(!okimg(s))throw 0;return s});imgs.set(k,p);p.catch(()=>imgs.delete(k))}return imgs.get(k)}
-async function saveImg(s){const k=rid(16);if(DB)await rpc('table_image_put',{b:bid,k,d:s});else await idbDo('readwrite',o=>o.put(s,k));imgs.set(k,Promise.resolve(s));return k}
+function loadImg(k){if(!/^[a-z0-9]+$/.test(k))return Promise.reject();if(!imgs.has(k)){const p=(DB?idbDo('readonly',s=>s.get(k)).catch(()=>null).then(c=>okimg(c)?c:rpc('table_image_get',{b:bid,k,tok:tok||null}).then(x=>{if(okimg(x))idbDo('readwrite',o=>o.put(x,k)).catch(()=>{});return x})):idbDo('readonly',s=>s.get(k))).then(s=>{if(!okimg(s))throw 0;return s});imgs.set(k,p);p.catch(()=>imgs.delete(k))}return imgs.get(k)}
+async function saveImg(s){const k=rid(16);if(DB)await rpc('table_image_put',{b:bid,k,d:s,tok:tok||null});else await idbDo('readwrite',o=>o.put(s,k));imgs.set(k,Promise.resolve(s));return k}
 async function shrink(file){const b=await createImageBitmap(file);let m=1600,ql=.82;
  for(let n=0;n<7;n++){const k=Math.min(1,m/Math.max(b.width,b.height)),c=D.createElement('canvas');c.width=Math.max(1,b.width*k);c.height=Math.max(1,b.height*k);const x=c.getContext('2d');x.drawImage(b,0,0,c.width,c.height);
   let s=c.toDataURL('image/webp',ql);if(!s.startsWith('data:image/webp')){x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);s=c.toDataURL('image/jpeg',ql)}
@@ -293,7 +306,7 @@ function people(){const o=others(),seen=new Set();for(const[k,p]of o){seen.add(k
  for(const[k,n,a]of[[pid,me||'?',mine],...o.map(([k,p])=>[k,String(p.n||'?').slice(0,24),who(p.u)])].slice(0,8)){const b=D.createElement('button'),t=D.createElement('span');t.className=a?'n':'';t.textContent=a?n:n.slice(0,2);if(a)b.append(face(a));b.append(t);b.setAttribute('aria-label',n);b.title=k===pid?n+' (vous) : changer de prénom ou de personnage':'Rejoindre '+n;if(k===pid)b.className='on';b.onclick=()=>{if(k===pid)return askName();const p=S.people?.[k];if(p?.x!=null){V.x=innerWidth/2-p.x*V.k;V.y=innerHeight/2-p.y*V.k;view()}};bar.append(b)}}
 function beat(){if(!me||!ready)return;const p={['people/'+pid+'/n']:me,['people/'+pid+'/u']:uid,['people/'+pid+'/at']:NOW};for(const[k,o]of Object.entries(S.people||{}))if(k!==pid&&num(o?.at)<Date.now()+offset-36e5)p['people/'+k]=null;write(p)}
 setInterval(()=>{if(!D.hidden)beat();people()},20000);D.addEventListener('visibilitychange',()=>{if(!D.hidden){beat();hot=Date.now();if(DB&&ready&&!fly)sync()}});
-addEventListener('pagehide',()=>{if(!ready)return;const p={...fly,...q,['people/'+pid]:null};for(const k in p)if(k.startsWith('people/'+pid+'/'))delete p[k];if(DB)rpc('table_sync',{b:bid,since:9e15,patch:p},{keepalive:true}).catch(()=>{});else{bc.postMessage(p);ls.set(LK,{meta:S.meta,items:S.items})}});
+addEventListener('pagehide',()=>{if(!ready)return;const p={...fly,...q,['people/'+pid]:null};for(const k in p)if(k.startsWith('people/'+pid+'/'))delete p[k];if(DB)rpc('table_sync',{b:bid,since:9e15,patch:p,tok:tok||null},{keepalive:true}).catch(()=>{});else{bc.postMessage(p);ls.set(LK,{meta:S.meta,items:S.items})}});
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 let ct=0;function cursor(p){if(!others().length||Date.now()-ct<(DB?600:140))return;ct=Date.now();write({['people/'+pid+'/x']:Math.round(p.x),['people/'+pid+'/y']:Math.round(p.y)})}
 
@@ -391,7 +404,11 @@ $('#file').onchange=e=>{addImages([...e.target.files],mid());e.target.value=''};
 $('#undo').onclick=()=>step(un,re);$('#redo').onclick=()=>step(re,un);$('#zi').onclick=()=>zoom(1.25);$('#zo').onclick=()=>zoom(.8);$('#zf').onclick=fit;
 $('#title').oninput=e=>{write({'meta/title':e.target.value});remember()};$('#title').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('#bhome').onclick=()=>{history.pushState(null,'',location.pathname+location.search);location.reload()};
-$('#invite').onclick=async()=>{if(!DB){toast('Le partage s’active dès que la base est reliée (config.js)');return}try{await navigator.clipboard.writeText(location.href);toast('Lien copié. Toute personne qui l’a peut modifier ce board.')}catch{toast(location.href,12000)}};
+$('#invite').onclick=async()=>{if(!DB){toast('Le partage s’active dès que la base est reliée (config.js)');return}invite()};
+const link=()=>location.origin+location.pathname+location.hash;
+function invite(){const R=[...$('#dinv').querySelectorAll('[name=acc]')];R.forEach(x=>{x.checked=(x.value==='1')===priv;x.disabled=!tok});$('#invn').textContent=tok?'Vous pouvez changer ce réglage à tout moment.':'Seules les personnes qui ont le code de l’agence peuvent changer ce réglage.';$('#dinv').showModal()}
+$('#dinv').onchange=async e=>{const p=e.target.value==='1';try{await rpc('table_access',{b:bid,p,tok});priv=p;$('#invn').textContent=p?'C’est fait : ce board demande maintenant le code de l’agence.':'C’est fait : le lien suffit pour entrer.'}catch{e.target.closest('form').querySelector(`[value="${priv?1:0}"]`).checked=true;$('#invn').textContent='Le réglage n’a pas pu être changé. Réessayez.'}};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(link());$('#invn').textContent='Lien copié, collez-le dans un message.'}catch{$('#invn').textContent=link()}};
 $('#more').onclick=()=>{$('#dmore').returnValue='';$('#dmore').showModal()};
 $('#dmore').onclose=async()=>{const v=$('#dmore').returnValue;if(v==='name')askName();if(v==='imp')$('#imp').click();if(v==='exp'){toast('Préparation de la sauvegarde',6e4);const im={};let miss=0;for(const i of Object.values(items()))if(i.t==='img')try{im[i.k]=await loadImg(i.k)}catch{miss++}const a=D.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({table:1,title:S.meta?.title||'',items:items(),img:im})],{type:'application/json'}));a.download=(S.meta?.title||'board').replace(/[^\p{L}\p{N} _-]/gu,'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);toast(miss?'Sauvegarde téléchargée, sans '+miss+' image(s) introuvable(s)':'Sauvegarde téléchargée')}};
 $('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';try{const j=JSON.parse(await f.text());if(j.table!==1)throw 0;toast('Import en cours',6e4);const m={};for(const k in j.img||{})if(okimg(j.img[k]))m[k]=await saveImg(j.img[k]);const s={};for(const k in j.items)if(!bad(k)&&j.items[k]?.t)s[k]={...j.items[k],...(j.items[k].k?{k:m[j.items[k].k]||'x'}:{})};const b=union(Object.keys(items()));clone(s,b?b.x+b.w+200:0,0);fit();toast('Sauvegarde importée à côté du contenu existant')}catch{toast('Ce fichier n’est pas une sauvegarde de board')}};
