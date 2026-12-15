@@ -45,7 +45,7 @@ begin
   perform pg_advisory_xact_lock(8201);
   delete from public.table_fails where at < now() - interval '10 minutes';
   if (select count(*) from public.table_fails) >= 40 then return '{"err":"attente"}'::jsonb; end if;
-  select code_hash into h from public.table_agency;
+  select code_hash into h from public.table_agency where id = 1;
   if h is null or length(code) > 72 or extensions.crypt(code, h) <> h then
     insert into public.table_fails default values;
     return '{"err":"code"}'::jsonb;
@@ -58,8 +58,8 @@ begin
   perform pg_advisory_xact_lock(8201);
   if not exists (select 1 from public.table_agency where setup_hash = public.table_sha(s)) then return '{"err":"lien"}'::jsonb; end if;
   if length(coalesce(code, '')) not between 8 and 64 then return '{"err":"court"}'::jsonb; end if;
-  update public.table_agency set code_hash = extensions.crypt(code, extensions.gen_salt('bf', 9)), setup_hash = null;
-  delete from public.table_tokens;
+  update public.table_agency set code_hash = extensions.crypt(code, extensions.gen_salt('bf', 9)), setup_hash = null where id = 1;
+  delete from public.table_tokens where hash is not null;
   return public.table_issue(name);
 end $$;
 create or replace function public.table_create(b text, title text, who text, tok text) returns void language plpgsql security definer set search_path = '' as $$
